@@ -1,10 +1,26 @@
+#include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
+#include <unistd.h>
 
 #include "ecc_tools_c_api.h"
 
 static int expect_true(int condition)
 {
   return condition ? 0 : 1;
+}
+
+static int write_text_file(const char* path, const char* content)
+{
+  FILE* file = fopen(path, "w");
+  if (file == 0) {
+    return 1;
+  }
+  if (fputs(content, file) < 0) {
+    fclose(file);
+    return 1;
+  }
+  return fclose(file) == 0 ? 0 : 1;
 }
 
 int main(void)
@@ -120,6 +136,71 @@ int main(void)
   if (expect_true(ecc_ffi_idb_verilog_init("design.v", "") == ECC_FFI_RUNTIME_ERROR)) {
     return 1;
   }
+  char fixture_dir[] = "/tmp/ecc_c_api_smoke_XXXXXX";
+  if (expect_true(mkdtemp(fixture_dir) != 0)) {
+    return 1;
+  }
+
+  char lef_path[256];
+  char verilog_path[256];
+  snprintf(lef_path, sizeof(lef_path), "%s/minimal.lef", fixture_dir);
+  snprintf(verilog_path, sizeof(verilog_path), "%s/two_modules.v", fixture_dir);
+
+  if (expect_true(write_text_file(lef_path,
+                                  "VERSION 5.8 ;\n"
+                                  "BUSBITCHARS \"[]\" ;\n"
+                                  "DIVIDERCHAR \"/\" ;\n"
+                                  "UNITS\n"
+                                  "  DATABASE MICRONS 1000 ;\n"
+                                  "END UNITS\n"
+                                  "LAYER M1\n"
+                                  "  TYPE ROUTING ;\n"
+                                  "  DIRECTION HORIZONTAL ;\n"
+                                  "  PITCH 0.2 ;\n"
+                                  "  WIDTH 0.1 ;\n"
+                                  "END M1\n"
+                                  "SITE CORE\n"
+                                  "  CLASS CORE ;\n"
+                                  "  SIZE 1 BY 1 ;\n"
+                                  "  SYMMETRY X Y ;\n"
+                                  "END CORE\n"
+                                  "MACRO BUF\n"
+                                  "  CLASS CORE ;\n"
+                                  "  ORIGIN 0 0 ;\n"
+                                  "  SIZE 1 BY 1 ;\n"
+                                  "  SYMMETRY X Y ;\n"
+                                  "  SITE CORE ;\n"
+                                  "END BUF\n"
+                                  "END LIBRARY\n")
+                  == 0)) {
+    return 1;
+  }
+  if (expect_true(write_text_file(verilog_path,
+                                  "module first(input a, output y);\n"
+                                  "  assign y = a;\n"
+                                  "endmodule\n"
+                                  "module second(input a, output y);\n"
+                                  "  assign y = a;\n"
+                                  "endmodule\n")
+                  == 0)) {
+    return 1;
+  }
+
+  const char* fixture_lefs[] = {lef_path};
+  if (expect_true(ecc_ffi_idb_init() == ECC_FFI_OK)) {
+    return 1;
+  }
+  if (expect_true(ecc_ffi_idb_lef_init(fixture_lefs, 1) == ECC_FFI_OK)) {
+    return 1;
+  }
+  if (expect_true(ecc_ffi_idb_verilog_init(verilog_path, "") == ECC_FFI_RUNTIME_ERROR)) {
+    return 1;
+  }
+
+  unlink(verilog_path);
+  unlink(lef_path);
+  rmdir(fixture_dir);
+
   if (expect_true(ecc_ffi_idb_save_data(0) == ECC_FFI_INVALID_ARGUMENT)) {
     return 1;
   }

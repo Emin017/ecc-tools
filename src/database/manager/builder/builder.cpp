@@ -266,10 +266,14 @@ IdbDefService* IdbBuilder::buildVerilog(string file, std::string top_module_name
   }
 
   std::shared_ptr<VerilogRead> verilog_read = std::make_shared<VerilogRead>(_def_service);
-  if (top_module_name.empty())
-    verilog_read->createDbAutoTop(file);
-  else
-    verilog_read->createDb(file.c_str(), top_module_name);
+  const bool read_success = top_module_name.empty() ? verilog_read->createDbAutoTop(file)
+                                                    : verilog_read->createDb(file, top_module_name);
+  if (!read_success) {
+    ECCLOG.warn(ecc::Loc::current(), "Read Verilog file failed: ", file);
+    delete _def_service;
+    _def_service = nullptr;
+    return nullptr;
+  }
 
   // update def unit 
   updateDefUnit();
