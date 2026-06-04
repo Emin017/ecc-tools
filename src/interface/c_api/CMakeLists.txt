@@ -5,7 +5,7 @@ if(NOT ECC_TOOLS_LIBRARY_VERSION)
   set(ECC_TOOLS_LIBRARY_VERSION "unknown")
 endif()
 
-add_library(ecc_tools_c_api
+add_library(ecc_tools_c_api SHARED
   src/ecc_c_api_common.cc
   src/ecc_c_api_rcx.cc
 )
