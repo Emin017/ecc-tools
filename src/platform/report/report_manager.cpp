@@ -191,7 +191,7 @@ bool ReportManager::reportDRC(const std::string& file)
   //   ReportDRC report("DRC");
   //   report.createDrcReport();
   //   ReportOStream{file} << report;
-  return true;
+  return false;
 }
 
 bool ReportManager::reportDRC(const std::string& file_name, std::map<std::string, int>& drc_result,
