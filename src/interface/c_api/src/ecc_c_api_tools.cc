@@ -11,6 +11,7 @@
 #include "ZHInterface.hpp"
 #include "ecc_c_api_internal.hh"
 #include "ecc_tools_c_api.h"
+#include "idm.h"
 #include "json.hpp"
 #include "tool_manager.h"
 
@@ -29,6 +30,15 @@ auto require_positive(int32_t value, const char* argument_name) -> bool
 {
   if (value <= 0) {
     ecc::c_api::set_error(std::string(argument_name) + " must be positive");
+    return false;
+  }
+  return true;
+}
+
+auto require_initialized_design() -> bool
+{
+  if (dmInst->get_idb_design() == nullptr || dmInst->get_idb_layout() == nullptr) {
+    ecc::c_api::set_error("iDB design and layout must be initialized");
     return false;
   }
   return true;
@@ -179,6 +189,9 @@ ecc_ffi_status_t ecc_ffi_irt_init(const char* config_path)
   if (!require_string(config_path, "config_path")) {
     return ECC_FFI_INVALID_ARGUMENT;
   }
+  if (!require_initialized_design()) {
+    return ECC_FFI_NOT_INITIALIZED;
+  }
 
   return ecc::c_api::call_bool_api("ecc_ffi_irt_init", [&]() {
     std::map<std::string, std::any> config_map;
@@ -196,6 +209,9 @@ ecc_ffi_status_t ecc_ffi_irt_run_ert(const char* config_path)
   if (!require_string(config_path, "config_path")) {
     return ECC_FFI_INVALID_ARGUMENT;
   }
+  if (!require_initialized_design()) {
+    return ECC_FFI_NOT_INITIALIZED;
+  }
 
   return ecc::c_api::call_bool_api("ecc_ffi_irt_run_ert", [&]() {
     std::map<std::string, std::any> config_map;
@@ -209,6 +225,11 @@ ecc_ffi_status_t ecc_ffi_irt_run_ert(const char* config_path)
 
 ecc_ffi_status_t ecc_ffi_irt_run(void)
 {
+  ecc::c_api::clear_error();
+  if (!require_initialized_design()) {
+    return ECC_FFI_NOT_INITIALIZED;
+  }
+
   return ecc::c_api::call_bool_api("ecc_ffi_irt_run", []() {
     RTI.runRT();
     return true;
@@ -229,6 +250,9 @@ ecc_ffi_status_t ecc_ffi_idrc_init(const char* temp_directory_path, int32_t thre
   if (!require_string(temp_directory_path, "temp_directory_path") || !require_positive(thread_number, "thread_number")) {
     return ECC_FFI_INVALID_ARGUMENT;
   }
+  if (!require_initialized_design()) {
+    return ECC_FFI_NOT_INITIALIZED;
+  }
 
   return ecc::c_api::call_bool_api("ecc_ffi_idrc_init", [&]() {
     std::map<std::string, std::any> config_map;
@@ -246,6 +270,9 @@ ecc_ffi_status_t ecc_ffi_idrc_run(const char* config_path, const char* report_pa
   ecc::c_api::clear_error();
   if (!require_string(config_path, "config_path") || !require_string(report_path, "report_path")) {
     return ECC_FFI_INVALID_ARGUMENT;
+  }
+  if (!require_initialized_design()) {
+    return ECC_FFI_NOT_INITIALIZED;
   }
 
   return ecc::c_api::call_bool_api("ecc_ffi_idrc_run", [&]() { return iplf::tmInst->autoRunDRC(config_path, report_path, true); });
@@ -289,6 +316,9 @@ ecc_ffi_status_t ecc_ffi_izh_fix_fanout(const char* config_path)
   ecc::c_api::clear_error();
   if (!require_string(config_path, "config_path")) {
     return ECC_FFI_INVALID_ARGUMENT;
+  }
+  if (!require_initialized_design()) {
+    return ECC_FFI_NOT_INITIALIZED;
   }
 
   return ecc::c_api::call_bool_api("ecc_ffi_izh_fix_fanout", [&]() {

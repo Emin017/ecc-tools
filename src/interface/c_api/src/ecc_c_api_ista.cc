@@ -1,3 +1,4 @@
+#include <fstream>
 #include <string>
 #include <vector>
 
@@ -78,8 +79,16 @@ ecc_ffi_status_t ecc_ffi_ista_read_liberty(const char* const* lib_files, std::si
 
   return ecc::c_api::call_bool_api("ecc_ffi_ista_read_liberty", [&]() {
     auto* ista = ista::Sta::getOrCreateSta();
-    auto files = ecc::c_api::string_array_to_vector(lib_files, lib_count);
-    return ista->readLiberty(files) != 0U;
+    for (std::size_t index = 0U; index < lib_count; ++index) {
+      std::ifstream lib_file(lib_files[index]);
+      if (!lib_file.good()) {
+        return false;
+      }
+      if (ista->readLiberty(lib_files[index]) == 0U) {
+        return false;
+      }
+    }
+    return true;
   });
 }
 

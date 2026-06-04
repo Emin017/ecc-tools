@@ -181,12 +181,18 @@ int main(void)
 
   char lef_path[256];
   char def_path[256];
+  char missing_lib_path[256];
   char route_data_path[256];
+  char rt_config_path[256];
   char verilog_path[256];
+  char zh_config_path[256];
   snprintf(lef_path, sizeof(lef_path), "%s/minimal.lef", fixture_dir);
   snprintf(def_path, sizeof(def_path), "%s/minimal.def", fixture_dir);
+  snprintf(missing_lib_path, sizeof(missing_lib_path), "%s/missing.lib", fixture_dir);
   snprintf(route_data_path, sizeof(route_data_path), "%s/route_data.json", fixture_dir);
+  snprintf(rt_config_path, sizeof(rt_config_path), "%s/rt.json", fixture_dir);
   snprintf(verilog_path, sizeof(verilog_path), "%s/two_modules.v", fixture_dir);
+  snprintf(zh_config_path, sizeof(zh_config_path), "%s/zh.json", fixture_dir);
 
   if (expect_true(write_text_file(lef_path,
                                   "VERSION 5.8 ;\n"
@@ -250,6 +256,19 @@ int main(void)
   if (expect_true(write_text_file(route_data_path, "{}\n") == 0)) {
     return 1;
   }
+  if (expect_true(write_text_file(rt_config_path,
+                                  "{\"RT\":{\"-temp_directory_path\":\"/tmp/ecc_rt\","
+                                  "\"-bottom_routing_layer\":\"M1\","
+                                  "\"-top_routing_layer\":\"M1\","
+                                  "\"-thread_number\":1,"
+                                  "\"-enable_timing\":0,"
+                                  "\"-output_inter_result\":0}}\n")
+                  == 0)) {
+    return 1;
+  }
+  if (expect_true(write_text_file(zh_config_path, "{\"insert_buffer\":\"BUF\"}\n") == 0)) {
+    return 1;
+  }
 
   const char* fixture_lefs[] = {lef_path};
   if (expect_true(ecc_ffi_idb_init() == ECC_FFI_OK)) {
@@ -296,6 +315,28 @@ int main(void)
     return 1;
   }
   if (expect_true(ecc_ffi_idb_reset_data() == ECC_FFI_OK)) {
+    return 1;
+  }
+  if (expect_true(ecc_ffi_irt_init(rt_config_path) == ECC_FFI_NOT_INITIALIZED)) {
+    return 1;
+  }
+  if (expect_true(ecc_ffi_irt_run_ert(rt_config_path) == ECC_FFI_NOT_INITIALIZED)) {
+    return 1;
+  }
+  if (expect_true(ecc_ffi_irt_run() == ECC_FFI_NOT_INITIALIZED)) {
+    return 1;
+  }
+  if (expect_true(ecc_ffi_idrc_init("", 128) == ECC_FFI_NOT_INITIALIZED)) {
+    return 1;
+  }
+  if (expect_true(ecc_ffi_idrc_run("", "") == ECC_FFI_NOT_INITIALIZED)) {
+    return 1;
+  }
+  if (expect_true(ecc_ffi_izh_fix_fanout(zh_config_path) == ECC_FFI_NOT_INITIALIZED)) {
+    return 1;
+  }
+  const char* missing_libs[] = {missing_lib_path};
+  if (expect_true(ecc_ffi_ista_read_liberty(missing_libs, 1) == ECC_FFI_RUNTIME_ERROR)) {
     return 1;
   }
   if (expect_true(ecc_ffi_flow_exit() == ECC_FFI_UNSUPPORTED)) {
@@ -533,7 +574,9 @@ int main(void)
   }
 
   unlink(route_data_path);
+  unlink(rt_config_path);
   unlink(verilog_path);
+  unlink(zh_config_path);
   unlink(def_path);
   unlink(lef_path);
   rmdir(fixture_dir);
