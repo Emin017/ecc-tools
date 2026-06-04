@@ -1,0 +1,13 @@
+[package]
+name = "ecc-tools-sys"
+version = "0.1.0-alpha.4"
+edition = "2024"
+license = "MulanPSL-2.0"
+links = "ecc_tools_c_api"
+
+[lib]
+path = "src/lib.rs"
+
+[features]
+default = []
+
