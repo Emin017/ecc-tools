@@ -22,7 +22,7 @@ pub struct ecc_ffi_version_t {
 }
 
 #[cfg_attr(not(test), link(name = "ecc_tools_c_api"))]
-unsafe extern "C" {
+extern "C" {
     pub fn ecc_ffi_version() -> ecc_ffi_version_t;
     pub fn ecc_ffi_has_module(module_name: *const c_char) -> c_int;
     pub fn ecc_ffi_last_error() -> *const c_char;
