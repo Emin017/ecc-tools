@@ -117,6 +117,9 @@ int main(void)
   if (expect_true(ecc_ffi_idb_verilog_init("design.v", 0) == ECC_FFI_INVALID_ARGUMENT)) {
     return 1;
   }
+  if (expect_true(ecc_ffi_idb_verilog_init("design.v", "") == ECC_FFI_RUNTIME_ERROR)) {
+    return 1;
+  }
   if (expect_true(ecc_ffi_idb_save_data(0) == ECC_FFI_INVALID_ARGUMENT)) {
     return 1;
   }

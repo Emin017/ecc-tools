@@ -12,6 +12,15 @@ auto require_path(const char* value, const char* argument_name) -> bool
   return ecc::c_api::validate_non_empty_string(value, argument_name);
 }
 
+auto require_string(const char* value, const char* argument_name) -> bool
+{
+  if (value == nullptr) {
+    ecc::c_api::set_error(std::string(argument_name) + " must not be null");
+    return false;
+  }
+  return true;
+}
+
 auto require_non_empty_array(const char* const* values, std::size_t count, const char* argument_name) -> bool
 {
   if (count == 0U) {
@@ -71,7 +80,7 @@ ecc_ffi_status_t ecc_ffi_idb_def_init(const char* def_path)
 ecc_ffi_status_t ecc_ffi_idb_verilog_init(const char* verilog_path, const char* top_module)
 {
   ecc::c_api::clear_error();
-  if (!require_path(verilog_path, "verilog_path") || !require_path(top_module, "top_module")) {
+  if (!require_path(verilog_path, "verilog_path") || !require_string(top_module, "top_module")) {
     return ECC_FFI_INVALID_ARGUMENT;
   }
 
