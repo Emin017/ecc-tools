@@ -38,6 +38,10 @@ target_include_directories(ecc_tools_c_api
     $<INSTALL_INTERFACE:include>
   PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/src
+    ${HOME_EVALUATION}/database
+    ${HOME_OPERATION}/iSTA
+    ${HOME_OPERATION}/iSTA/source/module
+    ${HOME_OPERATION}/iSTA/source/module/include
     ${HOME_OPERATION}/iRCX/api
     ${HOME_OPERATION}/iRCX/source/tool/compare_spef
     ${HOME_OPERATION}/iRCX/source/tool/plot_spef
