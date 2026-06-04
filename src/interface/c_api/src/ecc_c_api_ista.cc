@@ -79,16 +79,16 @@ ecc_ffi_status_t ecc_ffi_ista_read_liberty(const char* const* lib_files, std::si
 
   return ecc::c_api::call_bool_api("ecc_ffi_ista_read_liberty", [&]() {
     auto* ista = ista::Sta::getOrCreateSta();
+    std::vector<std::string> lib_paths;
+    lib_paths.reserve(lib_count);
     for (std::size_t index = 0U; index < lib_count; ++index) {
       std::ifstream lib_file(lib_files[index]);
       if (!lib_file.good()) {
         return false;
       }
-      if (ista->readLiberty(lib_files[index]) == 0U) {
-        return false;
-      }
+      lib_paths.emplace_back(lib_files[index]);
     }
-    return true;
+    return ista->readLiberty(lib_paths) != 0U;
   });
 }
 
