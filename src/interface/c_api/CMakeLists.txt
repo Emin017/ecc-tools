@@ -1,0 +1,65 @@
+file(READ "${PROJECT_SOURCE_DIR}/pyproject.toml" ECC_TOOLS_PYPROJECT)
+string(REGEX MATCH "version = \"([^\"]+)\"" _ "${ECC_TOOLS_PYPROJECT}")
+set(ECC_TOOLS_LIBRARY_VERSION "${CMAKE_MATCH_1}")
+if(NOT ECC_TOOLS_LIBRARY_VERSION)
+  set(ECC_TOOLS_LIBRARY_VERSION "unknown")
+endif()
+
+add_library(ecc_tools_c_api
+  src/ecc_c_api_common.cc
+  src/ecc_c_api_rcx.cc
+)
+
+target_compile_features(ecc_tools_c_api
+  PRIVATE
+    cxx_std_20
+)
+
+target_compile_definitions(ecc_tools_c_api
+  PRIVATE
+    ECC_TOOLS_C_API_BUILD
+    ECC_TOOLS_LIBRARY_VERSION="${ECC_TOOLS_LIBRARY_VERSION}"
+)
+
+target_include_directories(ecc_tools_c_api
+  PUBLIC
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+    $<INSTALL_INTERFACE:include>
+  PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/src
+    ${HOME_OPERATION}/iRCX/api
+)
+
+target_link_libraries(ecc_tools_c_api
+  PRIVATE
+    ircx_api
+)
+
+add_executable(test_c_api_smoke
+  test/test_c_api_smoke.c
+)
+
+target_include_directories(test_c_api_smoke
+  PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
+
+target_link_libraries(test_c_api_smoke
+  PRIVATE
+    ecc_tools_c_api
+)
+
+set_target_properties(test_c_api_smoke
+  PROPERTIES
+    LINKER_LANGUAGE CXX
+)
+
+add_test(NAME test_c_api_smoke COMMAND test_c_api_smoke)
+
+install(TARGETS ecc_tools_c_api
+  ARCHIVE DESTINATION lib
+  LIBRARY DESTINATION lib
+  RUNTIME DESTINATION bin
+)
+
+install(FILES include/ecc_tools_c_api.h DESTINATION include)

@@ -54,7 +54,6 @@ option(SANITIZER "Enable address sanitizer (default OFF)" OFF)
 option(COMPATIBILITY_MODE "Enable compatibility mode (disable aggressive optimizations)" OFF)
 
 
-set(BUILD_PYTHON ON)
 set(BUILD_STATIC_LIB OFF)
 set(COMPATIBILITY_MODE ON)
 
