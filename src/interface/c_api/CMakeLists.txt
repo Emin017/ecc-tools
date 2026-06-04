@@ -28,6 +28,8 @@ target_include_directories(ecc_tools_c_api
   PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/src
     ${HOME_OPERATION}/iRCX/api
+    ${HOME_OPERATION}/iRCX/source/tool/compare_spef
+    ${HOME_OPERATION}/iRCX/source/tool/plot_spef
 )
 
 target_link_libraries(ecc_tools_c_api
