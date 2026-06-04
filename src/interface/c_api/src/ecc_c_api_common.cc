@@ -98,7 +98,9 @@ int ecc_ffi_has_module(const char* module_name)
   }
 
   const bool known_module = std::strcmp(module_name, "config") == 0 || std::strcmp(module_name, "flow") == 0
-                            || std::strcmp(module_name, "idb") == 0 || std::strcmp(module_name, "rcx") == 0;
+                            || std::strcmp(module_name, "idb") == 0 || std::strcmp(module_name, "ifp") == 0
+                            || std::strcmp(module_name, "inst") == 0 || std::strcmp(module_name, "ipdn") == 0
+                            || std::strcmp(module_name, "rcx") == 0;
   return known_module ? 1 : 0;
 }
 

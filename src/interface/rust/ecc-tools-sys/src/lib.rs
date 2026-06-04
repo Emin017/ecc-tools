@@ -1,6 +1,6 @@
 #![allow(non_camel_case_types)]
 
-use core::ffi::{c_char, c_int, c_uint};
+use core::ffi::{c_char, c_double, c_int, c_uint};
 
 #[repr(C)]
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -38,6 +38,24 @@ pub struct ecc_ffi_config_db_init_options_t {
     pub sdc_path: *const c_char,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct ecc_ffi_rect_i32_t {
+    pub llx: i32,
+    pub lly: i32,
+    pub urx: i32,
+    pub ury: i32,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct ecc_ffi_rect_f64_t {
+    pub llx: c_double,
+    pub lly: c_double,
+    pub urx: c_double,
+    pub ury: c_double,
+}
+
 #[cfg_attr(not(test), link(name = "ecc_tools_c_api"))]
 extern "C" {
     pub fn ecc_ffi_version() -> ecc_ffi_version_t;
@@ -66,12 +84,87 @@ extern "C" {
     pub fn ecc_ffi_idb_save_data(path: *const c_char) -> ecc_ffi_status_t;
     pub fn ecc_ffi_idb_load_data(path: *const c_char) -> ecc_ffi_status_t;
     pub fn ecc_ffi_idb_reset_data() -> ecc_ffi_status_t;
+    pub fn ecc_ffi_ifp_init_floorplan(
+        die_area: *const ecc_ffi_rect_f64_t,
+        core_area: *const ecc_ffi_rect_f64_t,
+        core_site: *const c_char,
+        io_site: *const c_char,
+        corner_site: *const c_char,
+    ) -> ecc_ffi_status_t;
+    pub fn ecc_ffi_ifp_make_tracks(
+        layer: *const c_char,
+        x_start: i32,
+        x_step: i32,
+        y_start: i32,
+        y_step: i32,
+    ) -> ecc_ffi_status_t;
+    pub fn ecc_ffi_ifp_auto_place_pins(
+        layer: *const c_char,
+        width: i32,
+        height: i32,
+        sides: *const *const c_char,
+        side_count: usize,
+    ) -> ecc_ffi_status_t;
+    pub fn ecc_ffi_ifp_place_port(
+        pin_name: *const c_char,
+        offset_x: i32,
+        offset_y: i32,
+        width: i32,
+        height: i32,
+        layer: *const c_char,
+    ) -> ecc_ffi_status_t;
+    pub fn ecc_ffi_ifp_add_placement_blockage(box_: *const ecc_ffi_rect_i32_t) -> ecc_ffi_status_t;
+    pub fn ecc_ffi_ifp_add_routing_blockage(
+        layers: *const *const c_char,
+        layer_count: usize,
+        box_: *const ecc_ffi_rect_i32_t,
+        except_pg_net: c_int,
+    ) -> ecc_ffi_status_t;
+    pub fn ecc_ffi_ifp_tapcell(
+        tapcell: *const c_char,
+        distance: c_double,
+        endcap: *const c_char,
+    ) -> ecc_ffi_status_t;
+    pub fn ecc_ffi_inst_place_instance(
+        inst_name: *const c_char,
+        llx: i32,
+        lly: i32,
+        orient: *const c_char,
+        cell_master: *const c_char,
+        source: *const c_char,
+    ) -> ecc_ffi_status_t;
+    pub fn ecc_ffi_ipdn_add_io(
+        pin_name: *const c_char,
+        net_name: *const c_char,
+        direction: *const c_char,
+        is_power: c_int,
+    ) -> ecc_ffi_status_t;
+    pub fn ecc_ffi_ipdn_global_connect(
+        net_name: *const c_char,
+        instance_pin_name: *const c_char,
+        is_power: c_int,
+    ) -> ecc_ffi_status_t;
+    pub fn ecc_ffi_ipdn_create_grid(
+        layer_name: *const c_char,
+        power_net_name: *const c_char,
+        ground_net_name: *const c_char,
+        width: c_double,
+        offset: c_double,
+    ) -> ecc_ffi_status_t;
+    pub fn ecc_ffi_ipdn_create_stripe(
+        layer_name: *const c_char,
+        power_net_name: *const c_char,
+        ground_net_name: *const c_char,
+        width: c_double,
+        pitch: c_double,
+        offset: c_double,
+    ) -> ecc_ffi_status_t;
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use core::ffi::{c_char, c_int};
+    use core::ffi::{c_char, c_double, c_int};
 
     #[test]
     fn status_values_match_c_header() {
@@ -105,5 +198,70 @@ mod tests {
         let _: unsafe extern "C" fn(*const c_char) -> ecc_ffi_status_t = ecc_ffi_idb_save_data;
         let _: unsafe extern "C" fn(*const c_char) -> ecc_ffi_status_t = ecc_ffi_idb_load_data;
         let _: unsafe extern "C" fn() -> ecc_ffi_status_t = ecc_ffi_idb_reset_data;
+        let _: unsafe extern "C" fn(
+            *const ecc_ffi_rect_f64_t,
+            *const ecc_ffi_rect_f64_t,
+            *const c_char,
+            *const c_char,
+            *const c_char,
+        ) -> ecc_ffi_status_t = ecc_ffi_ifp_init_floorplan;
+        let _: unsafe extern "C" fn(*const c_char, i32, i32, i32, i32) -> ecc_ffi_status_t =
+            ecc_ffi_ifp_make_tracks;
+        let _: unsafe extern "C" fn(
+            *const c_char,
+            i32,
+            i32,
+            *const *const c_char,
+            usize,
+        ) -> ecc_ffi_status_t = ecc_ffi_ifp_auto_place_pins;
+        let _: unsafe extern "C" fn(
+            *const c_char,
+            i32,
+            i32,
+            i32,
+            i32,
+            *const c_char,
+        ) -> ecc_ffi_status_t = ecc_ffi_ifp_place_port;
+        let _: unsafe extern "C" fn(*const ecc_ffi_rect_i32_t) -> ecc_ffi_status_t =
+            ecc_ffi_ifp_add_placement_blockage;
+        let _: unsafe extern "C" fn(
+            *const *const c_char,
+            usize,
+            *const ecc_ffi_rect_i32_t,
+            c_int,
+        ) -> ecc_ffi_status_t = ecc_ffi_ifp_add_routing_blockage;
+        let _: unsafe extern "C" fn(*const c_char, c_double, *const c_char) -> ecc_ffi_status_t =
+            ecc_ffi_ifp_tapcell;
+        let _: unsafe extern "C" fn(
+            *const c_char,
+            i32,
+            i32,
+            *const c_char,
+            *const c_char,
+            *const c_char,
+        ) -> ecc_ffi_status_t = ecc_ffi_inst_place_instance;
+        let _: unsafe extern "C" fn(
+            *const c_char,
+            *const c_char,
+            *const c_char,
+            c_int,
+        ) -> ecc_ffi_status_t = ecc_ffi_ipdn_add_io;
+        let _: unsafe extern "C" fn(*const c_char, *const c_char, c_int) -> ecc_ffi_status_t =
+            ecc_ffi_ipdn_global_connect;
+        let _: unsafe extern "C" fn(
+            *const c_char,
+            *const c_char,
+            *const c_char,
+            c_double,
+            c_double,
+        ) -> ecc_ffi_status_t = ecc_ffi_ipdn_create_grid;
+        let _: unsafe extern "C" fn(
+            *const c_char,
+            *const c_char,
+            *const c_char,
+            c_double,
+            c_double,
+            c_double,
+        ) -> ecc_ffi_status_t = ecc_ffi_ipdn_create_stripe;
     }
 }

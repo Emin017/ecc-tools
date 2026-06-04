@@ -56,6 +56,15 @@ int main(void)
   if (expect_true(ecc_ffi_has_module("idb") == 1)) {
     return 1;
   }
+  if (expect_true(ecc_ffi_has_module("ifp") == 1)) {
+    return 1;
+  }
+  if (expect_true(ecc_ffi_has_module("inst") == 1)) {
+    return 1;
+  }
+  if (expect_true(ecc_ffi_has_module("ipdn") == 1)) {
+    return 1;
+  }
   if (expect_true(ecc_ffi_has_module("unknown") == 0)) {
     return 1;
   }
@@ -213,6 +222,51 @@ int main(void)
     return 1;
   }
   if (expect_true(ecc_ffi_flow_exit() == ECC_FFI_UNSUPPORTED)) {
+    return 1;
+  }
+
+  ecc_ffi_rect_i32_t box = {0, 0, 10, 10};
+  ecc_ffi_rect_f64_t area = {0.0, 0.0, 10.0, 10.0};
+  if (expect_true(ecc_ffi_ifp_init_floorplan(0, &area, "CORE", "IO", "CORNER") == ECC_FFI_INVALID_ARGUMENT)) {
+    return 1;
+  }
+  if (expect_true(ecc_ffi_ifp_init_floorplan(&area, 0, "CORE", "IO", "CORNER") == ECC_FFI_INVALID_ARGUMENT)) {
+    return 1;
+  }
+  if (expect_true(ecc_ffi_ifp_init_floorplan(&area, &area, 0, "IO", "CORNER") == ECC_FFI_INVALID_ARGUMENT)) {
+    return 1;
+  }
+  if (expect_true(ecc_ffi_ifp_make_tracks(0, 0, 1, 0, 1) == ECC_FFI_INVALID_ARGUMENT)) {
+    return 1;
+  }
+  if (expect_true(ecc_ffi_ifp_auto_place_pins("M1", 1, 1, 0, 1) == ECC_FFI_INVALID_ARGUMENT)) {
+    return 1;
+  }
+  if (expect_true(ecc_ffi_ifp_place_port(0, 0, 0, 1, 1, "M1") == ECC_FFI_INVALID_ARGUMENT)) {
+    return 1;
+  }
+  if (expect_true(ecc_ffi_ifp_add_placement_blockage(0) == ECC_FFI_INVALID_ARGUMENT)) {
+    return 1;
+  }
+  if (expect_true(ecc_ffi_ifp_add_routing_blockage(0, 1, &box, 0) == ECC_FFI_INVALID_ARGUMENT)) {
+    return 1;
+  }
+  if (expect_true(ecc_ffi_ifp_tapcell(0, 1.0, "ENDCAP") == ECC_FFI_INVALID_ARGUMENT)) {
+    return 1;
+  }
+  if (expect_true(ecc_ffi_inst_place_instance(0, 0, 0, "N", "", "") == ECC_FFI_INVALID_ARGUMENT)) {
+    return 1;
+  }
+  if (expect_true(ecc_ffi_ipdn_add_io(0, "VDD", "INPUT", 1) == ECC_FFI_INVALID_ARGUMENT)) {
+    return 1;
+  }
+  if (expect_true(ecc_ffi_ipdn_global_connect(0, "VPWR", 1) == ECC_FFI_INVALID_ARGUMENT)) {
+    return 1;
+  }
+  if (expect_true(ecc_ffi_ipdn_create_grid(0, "VDD", "VSS", 1.0, 0.0) == ECC_FFI_INVALID_ARGUMENT)) {
+    return 1;
+  }
+  if (expect_true(ecc_ffi_ipdn_create_stripe(0, "VDD", "VSS", 1.0, 10.0, 0.0) == ECC_FFI_INVALID_ARGUMENT)) {
     return 1;
   }
 

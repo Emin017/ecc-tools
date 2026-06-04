@@ -12,6 +12,7 @@
 #endif
 
 #include <stddef.h>
+#include <stdint.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -50,6 +51,22 @@ typedef struct ecc_ffi_config_db_init_options_t
   const char* sdc_path;
 } ecc_ffi_config_db_init_options_t;
 
+typedef struct ecc_ffi_rect_i32_t
+{
+  int32_t llx;
+  int32_t lly;
+  int32_t urx;
+  int32_t ury;
+} ecc_ffi_rect_i32_t;
+
+typedef struct ecc_ffi_rect_f64_t
+{
+  double llx;
+  double lly;
+  double urx;
+  double ury;
+} ecc_ffi_rect_f64_t;
+
 ECC_TOOLS_C_API_EXPORT ecc_ffi_version_t ecc_ffi_version(void);
 ECC_TOOLS_C_API_EXPORT int ecc_ffi_has_module(const char* module_name);
 ECC_TOOLS_C_API_EXPORT const char* ecc_ffi_last_error(void);
@@ -72,6 +89,60 @@ ECC_TOOLS_C_API_EXPORT ecc_ffi_status_t ecc_ffi_idb_verilog_init(const char* ver
 ECC_TOOLS_C_API_EXPORT ecc_ffi_status_t ecc_ffi_idb_save_data(const char* path);
 ECC_TOOLS_C_API_EXPORT ecc_ffi_status_t ecc_ffi_idb_load_data(const char* path);
 ECC_TOOLS_C_API_EXPORT ecc_ffi_status_t ecc_ffi_idb_reset_data(void);
+
+ECC_TOOLS_C_API_EXPORT ecc_ffi_status_t ecc_ffi_ifp_init_floorplan(const ecc_ffi_rect_f64_t* die_area,
+                                                                   const ecc_ffi_rect_f64_t* core_area,
+                                                                   const char* core_site,
+                                                                   const char* io_site,
+                                                                   const char* corner_site);
+ECC_TOOLS_C_API_EXPORT ecc_ffi_status_t ecc_ffi_ifp_make_tracks(const char* layer,
+                                                                int32_t x_start,
+                                                                int32_t x_step,
+                                                                int32_t y_start,
+                                                                int32_t y_step);
+ECC_TOOLS_C_API_EXPORT ecc_ffi_status_t ecc_ffi_ifp_auto_place_pins(const char* layer,
+                                                                    int32_t width,
+                                                                    int32_t height,
+                                                                    const char* const* sides,
+                                                                    size_t side_count);
+ECC_TOOLS_C_API_EXPORT ecc_ffi_status_t ecc_ffi_ifp_place_port(const char* pin_name,
+                                                               int32_t offset_x,
+                                                               int32_t offset_y,
+                                                               int32_t width,
+                                                               int32_t height,
+                                                               const char* layer);
+ECC_TOOLS_C_API_EXPORT ecc_ffi_status_t ecc_ffi_ifp_add_placement_blockage(const ecc_ffi_rect_i32_t* box);
+ECC_TOOLS_C_API_EXPORT ecc_ffi_status_t ecc_ffi_ifp_add_routing_blockage(const char* const* layers,
+                                                                         size_t layer_count,
+                                                                         const ecc_ffi_rect_i32_t* box,
+                                                                         int except_pg_net);
+ECC_TOOLS_C_API_EXPORT ecc_ffi_status_t ecc_ffi_ifp_tapcell(const char* tapcell, double distance, const char* endcap);
+
+ECC_TOOLS_C_API_EXPORT ecc_ffi_status_t ecc_ffi_inst_place_instance(const char* inst_name,
+                                                                    int32_t llx,
+                                                                    int32_t lly,
+                                                                    const char* orient,
+                                                                    const char* cell_master,
+                                                                    const char* source);
+
+ECC_TOOLS_C_API_EXPORT ecc_ffi_status_t ecc_ffi_ipdn_add_io(const char* pin_name,
+                                                            const char* net_name,
+                                                            const char* direction,
+                                                            int is_power);
+ECC_TOOLS_C_API_EXPORT ecc_ffi_status_t ecc_ffi_ipdn_global_connect(const char* net_name,
+                                                                    const char* instance_pin_name,
+                                                                    int is_power);
+ECC_TOOLS_C_API_EXPORT ecc_ffi_status_t ecc_ffi_ipdn_create_grid(const char* layer_name,
+                                                                 const char* power_net_name,
+                                                                 const char* ground_net_name,
+                                                                 double width,
+                                                                 double offset);
+ECC_TOOLS_C_API_EXPORT ecc_ffi_status_t ecc_ffi_ipdn_create_stripe(const char* layer_name,
+                                                                   const char* power_net_name,
+                                                                   const char* ground_net_name,
+                                                                   double width,
+                                                                   double pitch,
+                                                                   double offset);
 
 #ifdef __cplusplus
 }

@@ -8,7 +8,10 @@ endif()
 add_library(ecc_tools_c_api SHARED
   src/ecc_c_api_common.cc
   src/ecc_c_api_config.cc
+  src/ecc_c_api_ifp.cc
   src/ecc_c_api_idb.cc
+  src/ecc_c_api_inst.cc
+  src/ecc_c_api_ipdn.cc
   src/ecc_c_api_rcx.cc
 )
 
@@ -36,7 +39,9 @@ target_include_directories(ecc_tools_c_api
 
 target_link_libraries(ecc_tools_c_api
   PRIVATE
+    ifp_api
     idm
+    ipdn_api
     ircx_api
 )
 
