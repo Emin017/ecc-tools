@@ -65,7 +65,9 @@ ReportOStream::ReportOStream(const std::string& file)
     return;
   }
   std::filesystem::path file_path(file);
-  std::filesystem::create_directories(file_path.parent_path());  // Create directories if they don't exist
+  if (file_path.has_parent_path()) {
+    std::filesystem::create_directories(file_path.parent_path());  // Create directories if they don't exist
+  }
   _fs.open(file, std::ios::out | std::ios_base::trunc);
 }
 

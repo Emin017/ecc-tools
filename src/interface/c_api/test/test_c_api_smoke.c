@@ -282,6 +282,12 @@ int main(void)
   if (expect_true(ecc_ffi_ipdn_create_stripe("VIA1", "VDD", "VSS", 1.0, 10.0, 0.0) == ECC_FFI_INVALID_ARGUMENT)) {
     return 1;
   }
+  const char* plain_report_path = "ecc_c_api_smoke_report.rpt";
+  unlink(plain_report_path);
+  if (expect_true(ecc_ffi_report_dangling_net(plain_report_path) == ECC_FFI_OK)) {
+    return 1;
+  }
+  unlink(plain_report_path);
 
   if (expect_true(ecc_ffi_idb_save_data(0) == ECC_FFI_INVALID_ARGUMENT)) {
     return 1;
