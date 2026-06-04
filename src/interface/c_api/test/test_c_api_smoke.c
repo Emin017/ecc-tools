@@ -172,9 +172,11 @@ int main(void)
 
   char lef_path[256];
   char def_path[256];
+  char route_data_path[256];
   char verilog_path[256];
   snprintf(lef_path, sizeof(lef_path), "%s/minimal.lef", fixture_dir);
   snprintf(def_path, sizeof(def_path), "%s/minimal.def", fixture_dir);
+  snprintf(route_data_path, sizeof(route_data_path), "%s/route_data.json", fixture_dir);
   snprintf(verilog_path, sizeof(verilog_path), "%s/two_modules.v", fixture_dir);
 
   if (expect_true(write_text_file(lef_path,
@@ -236,6 +238,9 @@ int main(void)
                   == 0)) {
     return 1;
   }
+  if (expect_true(write_text_file(route_data_path, "{}\n") == 0)) {
+    return 1;
+  }
 
   const char* fixture_lefs[] = {lef_path};
   if (expect_true(ecc_ffi_idb_init() == ECC_FFI_OK)) {
@@ -268,11 +273,6 @@ int main(void)
   if (expect_true(ecc_ffi_ipdn_create_stripe("VIA1", "VDD", "VSS", 1.0, 10.0, 0.0) == ECC_FFI_INVALID_ARGUMENT)) {
     return 1;
   }
-
-  unlink(verilog_path);
-  unlink(def_path);
-  unlink(lef_path);
-  rmdir(fixture_dir);
 
   if (expect_true(ecc_ffi_idb_save_data(0) == ECC_FFI_INVALID_ARGUMENT)) {
     return 1;
@@ -393,6 +393,9 @@ int main(void)
   if (expect_true(ecc_ffi_report_drc(0) == ECC_FFI_INVALID_ARGUMENT)) {
     return 1;
   }
+  if (expect_true(ecc_ffi_report_drc("") == ECC_FFI_UNSUPPORTED)) {
+    return 1;
+  }
   if (expect_true(ecc_ffi_feature_summary(0) == ECC_FFI_INVALID_ARGUMENT)) {
     return 1;
   }
@@ -414,6 +417,9 @@ int main(void)
   if (expect_true(ecc_ffi_feature_route_read(0) == ECC_FFI_INVALID_ARGUMENT)) {
     return 1;
   }
+  if (expect_true(ecc_ffi_feature_route_read(route_data_path) == ECC_FFI_OK)) {
+    return 1;
+  }
   if (expect_true(ecc_ffi_feature_macro_drc("out.json", 0) == ECC_FFI_INVALID_ARGUMENT)) {
     return 1;
   }
@@ -429,6 +435,12 @@ int main(void)
   if (expect_true(ecc_ffi_feature_cong_map(0, "dir") == ECC_FFI_INVALID_ARGUMENT)) {
     return 1;
   }
+
+  unlink(route_data_path);
+  unlink(verilog_path);
+  unlink(def_path);
+  unlink(lef_path);
+  rmdir(fixture_dir);
 
   return 0;
 }

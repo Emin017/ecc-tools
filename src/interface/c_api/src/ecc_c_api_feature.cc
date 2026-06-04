@@ -116,9 +116,6 @@ ecc_ffi_status_t ecc_ffi_feature_route_read(const char* path)
   if (!ecc::c_api::validate_non_empty_string(path, "path")) {
     return ECC_FFI_INVALID_ARGUMENT;
   }
-  if (!require_initialized_design()) {
-    return ECC_FFI_NOT_INITIALIZED;
-  }
 
   return ecc::c_api::call_bool_api("ecc_ffi_feature_route_read", [&]() { return featureInst->read_route_data(path); });
 }
