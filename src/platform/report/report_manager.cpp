@@ -194,6 +194,10 @@ bool ReportManager::reportInstLevel(const std::string& prefix, int level, int nu
 
 bool ReportManager::reportDRC(const std::string& file)
 {
+  if (dmInst->get_idb_design() == nullptr || dmInst->get_idb_layout() == nullptr) {
+    return false;
+  }
+
   std::map<std::string, std::any> config_map;
   DRCI.initDRC(config_map, false);
 
