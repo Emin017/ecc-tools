@@ -141,6 +141,9 @@ ecc_ffi_status_t ecc_ffi_report_drc(const char* path)
   if (!require_string(path, "path")) {
     return ECC_FFI_INVALID_ARGUMENT;
   }
+  if (!require_initialized_design()) {
+    return ECC_FFI_NOT_INITIALIZED;
+  }
 
   return ecc::c_api::call_bool_api("ecc_ffi_report_drc", [&]() { return rptInst->reportDRC(path); });
 }

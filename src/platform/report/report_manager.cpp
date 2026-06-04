@@ -29,8 +29,12 @@
 #include "utility/logger/Logger.hpp"
 #include "report_manager.h"
 
+#include <any>
 #include <filesystem>
+#include <map>
+#include <string>
 
+#include "DRCInterface.hpp"
 #include "idm.h"
 #include "report_basic.h"
 #include "report_db.h"
@@ -190,10 +194,25 @@ bool ReportManager::reportInstLevel(const std::string& prefix, int level, int nu
 
 bool ReportManager::reportDRC(const std::string& file)
 {
-  //   ReportDRC report("DRC");
-  //   report.createDrcReport();
-  //   ReportOStream{file} << report;
-  return false;
+  std::map<std::string, std::any> config_map;
+  DRCI.initDRC(config_map, false);
+
+  std::map<std::string, int> drc_result;
+  const std::vector<ids::Shape> env_shapes = DRCI.buildEnvShapeList();
+  const std::vector<ids::Shape> result_shapes = DRCI.buildResultShapeList();
+  if (!env_shapes.empty() || !result_shapes.empty()) {
+    for (const ids::Violation& violation : DRCI.getViolationList(env_shapes, result_shapes, {}, {})) {
+      ++drc_result[violation.violation_type];
+    }
+  }
+
+  DRCI.destroyDRC();
+
+  ReportOStream os(file);
+  ReportDRC report_drc("Report DRC Summary");
+  report_drc.add_table(report_drc.createDRCTable(drc_result));
+  os << report_drc;
+  return true;
 }
 
 bool ReportManager::reportDRC(const std::string& file_name, std::map<std::string, int>& drc_result,
