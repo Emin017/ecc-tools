@@ -142,8 +142,7 @@ ecc_ffi_status_t ecc_ffi_report_drc(const char* path)
     return ECC_FFI_INVALID_ARGUMENT;
   }
 
-  ecc::c_api::set_error("ecc_ffi_report_drc is not supported by the underlying report API");
-  return ECC_FFI_UNSUPPORTED;
+  return ecc::c_api::call_bool_api("ecc_ffi_report_drc", [&]() { return rptInst->reportDRC(path); });
 }
 
 }  // extern "C"

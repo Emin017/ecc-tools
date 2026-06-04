@@ -402,7 +402,7 @@ int main(void)
   if (expect_true(ecc_ffi_report_drc(0) == ECC_FFI_INVALID_ARGUMENT)) {
     return 1;
   }
-  if (expect_true(ecc_ffi_report_drc("") == ECC_FFI_UNSUPPORTED)) {
+  if (expect_true(ecc_ffi_report_drc("") == ECC_FFI_OK)) {
     return 1;
   }
   if (expect_true(ecc_ffi_feature_summary(0) == ECC_FFI_INVALID_ARGUMENT)) {
