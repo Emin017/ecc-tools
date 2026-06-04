@@ -153,8 +153,10 @@ int main(void)
   }
 
   char lef_path[256];
+  char def_path[256];
   char verilog_path[256];
   snprintf(lef_path, sizeof(lef_path), "%s/minimal.lef", fixture_dir);
+  snprintf(def_path, sizeof(def_path), "%s/minimal.def", fixture_dir);
   snprintf(verilog_path, sizeof(verilog_path), "%s/two_modules.v", fixture_dir);
 
   if (expect_true(write_text_file(lef_path,
@@ -170,6 +172,9 @@ int main(void)
                                   "  PITCH 0.2 ;\n"
                                   "  WIDTH 0.1 ;\n"
                                   "END M1\n"
+                                  "LAYER VIA1\n"
+                                  "  TYPE CUT ;\n"
+                                  "END VIA1\n"
                                   "SITE CORE\n"
                                   "  CLASS CORE ;\n"
                                   "  SIZE 1 BY 1 ;\n"
@@ -183,6 +188,23 @@ int main(void)
                                   "  SITE CORE ;\n"
                                   "END BUF\n"
                                   "END LIBRARY\n")
+                  == 0)) {
+    return 1;
+  }
+  if (expect_true(write_text_file(def_path,
+                                  "VERSION 5.8 ;\n"
+                                  "DIVIDERCHAR \"/\" ;\n"
+                                  "BUSBITCHARS \"[]\" ;\n"
+                                  "DESIGN smoke ;\n"
+                                  "UNITS DISTANCE MICRONS 1000 ;\n"
+                                  "DIEAREA ( 0 0 ) ( 10000 10000 ) ;\n"
+                                  "COMPONENTS 0 ;\n"
+                                  "END COMPONENTS\n"
+                                  "PINS 0 ;\n"
+                                  "END PINS\n"
+                                  "NETS 0 ;\n"
+                                  "END NETS\n"
+                                  "END DESIGN\n")
                   == 0)) {
     return 1;
   }
@@ -207,8 +229,30 @@ int main(void)
   if (expect_true(ecc_ffi_idb_verilog_init(verilog_path, "") == ECC_FFI_RUNTIME_ERROR)) {
     return 1;
   }
+  if (expect_true(ecc_ffi_idb_init() == ECC_FFI_OK)) {
+    return 1;
+  }
+  if (expect_true(ecc_ffi_idb_lef_init(fixture_lefs, 1) == ECC_FFI_OK)) {
+    return 1;
+  }
+  if (expect_true(ecc_ffi_idb_def_init(def_path) == ECC_FFI_OK)) {
+    return 1;
+  }
+  if (expect_true(ecc_ffi_ifp_auto_place_pins("UNKNOWN", 1, 1, 0, 0) == ECC_FFI_INVALID_ARGUMENT)) {
+    return 1;
+  }
+  if (expect_true(ecc_ffi_ifp_auto_place_pins("VIA1", 1, 1, 0, 0) == ECC_FFI_INVALID_ARGUMENT)) {
+    return 1;
+  }
+  if (expect_true(ecc_ffi_ipdn_create_grid("UNKNOWN", "VDD", "VSS", 1.0, 0.0) == ECC_FFI_INVALID_ARGUMENT)) {
+    return 1;
+  }
+  if (expect_true(ecc_ffi_ipdn_create_stripe("VIA1", "VDD", "VSS", 1.0, 10.0, 0.0) == ECC_FFI_INVALID_ARGUMENT)) {
+    return 1;
+  }
 
   unlink(verilog_path);
+  unlink(def_path);
   unlink(lef_path);
   rmdir(fixture_dir);
 

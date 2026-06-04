@@ -3,6 +3,7 @@
 #include <string>
 #include <vector>
 
+#include "IdbLayer.h"
 #include "ecc_c_api_internal.hh"
 #include "ecc_tools_c_api.h"
 #include "idm.h"
@@ -54,20 +55,27 @@ auto require_initialized_design() -> bool
   return true;
 }
 
+auto require_routing_layer(const char* layer_name) -> bool
+{
+  auto* layer_list = dmInst->get_idb_layout()->get_layers();
+  auto* layer = layer_list != nullptr ? layer_list->find_layer(layer_name) : nullptr;
+  if (dynamic_cast<idb::IdbLayerRouting*>(layer) == nullptr) {
+    ecc::c_api::set_error(std::string("routing layer does not exist: ") + layer_name);
+    return false;
+  }
+  return true;
+}
+
 }  // namespace
 
 extern "C" {
 
-ecc_ffi_status_t ecc_ffi_ifp_init_floorplan(const ecc_ffi_rect_f64_t* die_area,
-                                            const ecc_ffi_rect_f64_t* core_area,
-                                            const char* core_site,
-                                            const char* io_site,
-                                            const char* corner_site)
+ecc_ffi_status_t ecc_ffi_ifp_init_floorplan(const ecc_ffi_rect_f64_t* die_area, const ecc_ffi_rect_f64_t* core_area, const char* core_site,
+                                            const char* io_site, const char* corner_site)
 {
   ecc::c_api::clear_error();
   if (!require_rect(die_area, "die_area") || !require_rect(core_area, "core_area")
-      || !ecc::c_api::validate_non_empty_string(core_site, "core_site")
-      || !ecc::c_api::validate_non_empty_string(io_site, "io_site")
+      || !ecc::c_api::validate_non_empty_string(core_site, "core_site") || !ecc::c_api::validate_non_empty_string(io_site, "io_site")
       || !ecc::c_api::validate_non_empty_string(corner_site, "corner_site")) {
     return ECC_FFI_INVALID_ARGUMENT;
   }
@@ -92,24 +100,23 @@ ecc_ffi_status_t ecc_ffi_ifp_make_tracks(const char* layer, int32_t x_start, int
     return ECC_FFI_NOT_INITIALIZED;
   }
 
-  return ecc::c_api::call_bool_api("ecc_ffi_ifp_make_tracks", [&]() {
-    return fpApiInst->makeTracks(layer, x_start, x_step, y_start, y_step);
-  });
+  return ecc::c_api::call_bool_api("ecc_ffi_ifp_make_tracks",
+                                   [&]() { return fpApiInst->makeTracks(layer, x_start, x_step, y_start, y_step); });
 }
 
-ecc_ffi_status_t ecc_ffi_ifp_auto_place_pins(const char* layer,
-                                             int32_t width,
-                                             int32_t height,
-                                             const char* const* sides,
+ecc_ffi_status_t ecc_ffi_ifp_auto_place_pins(const char* layer, int32_t width, int32_t height, const char* const* sides,
                                              std::size_t side_count)
 {
   ecc::c_api::clear_error();
-  if (!ecc::c_api::validate_non_empty_string(layer, "layer") || !require_positive(width, "width")
-      || !require_positive(height, "height") || !ecc::c_api::validate_string_array(sides, side_count, "sides")) {
+  if (!ecc::c_api::validate_non_empty_string(layer, "layer") || !require_positive(width, "width") || !require_positive(height, "height")
+      || !ecc::c_api::validate_string_array(sides, side_count, "sides")) {
     return ECC_FFI_INVALID_ARGUMENT;
   }
   if (!require_initialized_design()) {
     return ECC_FFI_NOT_INITIALIZED;
+  }
+  if (!require_routing_layer(layer)) {
+    return ECC_FFI_INVALID_ARGUMENT;
   }
 
   return ecc::c_api::call_bool_api("ecc_ffi_ifp_auto_place_pins", [&]() {
@@ -117,11 +124,7 @@ ecc_ffi_status_t ecc_ffi_ifp_auto_place_pins(const char* layer,
   });
 }
 
-ecc_ffi_status_t ecc_ffi_ifp_place_port(const char* pin_name,
-                                        int32_t offset_x,
-                                        int32_t offset_y,
-                                        int32_t width,
-                                        int32_t height,
+ecc_ffi_status_t ecc_ffi_ifp_place_port(const char* pin_name, int32_t offset_x, int32_t offset_y, int32_t width, int32_t height,
                                         const char* layer)
 {
   ecc::c_api::clear_error();
@@ -133,9 +136,8 @@ ecc_ffi_status_t ecc_ffi_ifp_place_port(const char* pin_name,
     return ECC_FFI_NOT_INITIALIZED;
   }
 
-  return ecc::c_api::call_bool_api("ecc_ffi_ifp_place_port", [&]() {
-    return fpApiInst->placePort(pin_name, offset_x, offset_y, width, height, layer);
-  });
+  return ecc::c_api::call_bool_api("ecc_ffi_ifp_place_port",
+                                   [&]() { return fpApiInst->placePort(pin_name, offset_x, offset_y, width, height, layer); });
 }
 
 ecc_ffi_status_t ecc_ffi_ifp_add_placement_blockage(const ecc_ffi_rect_i32_t* box)
@@ -148,14 +150,11 @@ ecc_ffi_status_t ecc_ffi_ifp_add_placement_blockage(const ecc_ffi_rect_i32_t* bo
     return ECC_FFI_NOT_INITIALIZED;
   }
 
-  return ecc::c_api::call_bool_api("ecc_ffi_ifp_add_placement_blockage", [&]() {
-    return dmInst->addPlacementBlockage(box->llx, box->lly, box->urx, box->ury) != nullptr;
-  });
+  return ecc::c_api::call_bool_api("ecc_ffi_ifp_add_placement_blockage",
+                                   [&]() { return dmInst->addPlacementBlockage(box->llx, box->lly, box->urx, box->ury) != nullptr; });
 }
 
-ecc_ffi_status_t ecc_ffi_ifp_add_routing_blockage(const char* const* layers,
-                                                  std::size_t layer_count,
-                                                  const ecc_ffi_rect_i32_t* box,
+ecc_ffi_status_t ecc_ffi_ifp_add_routing_blockage(const char* const* layers, std::size_t layer_count, const ecc_ffi_rect_i32_t* box,
                                                   int except_pg_net)
 {
   ecc::c_api::clear_error();
