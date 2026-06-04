@@ -67,6 +67,27 @@ typedef struct ecc_ffi_rect_f64_t
   double ury;
 } ecc_ffi_rect_f64_t;
 
+typedef struct ecc_ffi_eval_total_wirelength_t
+{
+  int64_t hpwl;
+  int64_t flute;
+  int64_t htree;
+  int64_t vtree;
+  int64_t grwl;
+} ecc_ffi_eval_total_wirelength_t;
+
+typedef struct ecc_ffi_eval_density_value_t
+{
+  double max_density;
+  double avg_density;
+} ecc_ffi_eval_density_value_t;
+
+typedef struct ecc_ffi_eval_congestion_value_t
+{
+  double max_congestion;
+  double total_congestion;
+} ecc_ffi_eval_congestion_value_t;
+
 ECC_TOOLS_C_API_EXPORT ecc_ffi_version_t ecc_ffi_version(void);
 ECC_TOOLS_C_API_EXPORT int ecc_ffi_has_module(const char* module_name);
 ECC_TOOLS_C_API_EXPORT const char* ecc_ffi_last_error(void);
@@ -150,6 +171,38 @@ ECC_TOOLS_C_API_EXPORT ecc_ffi_status_t ecc_ffi_feature_eval_summary(const char*
 ECC_TOOLS_C_API_EXPORT ecc_ffi_status_t ecc_ffi_feature_timing_eval_summary(const char* path);
 ECC_TOOLS_C_API_EXPORT ecc_ffi_status_t ecc_ffi_feature_net_eval(const char* path);
 ECC_TOOLS_C_API_EXPORT ecc_ffi_status_t ecc_ffi_feature_cong_map(const char* step, const char* dir);
+
+ECC_TOOLS_C_API_EXPORT ecc_ffi_status_t ecc_ffi_ista_init(const char* config_path);
+ECC_TOOLS_C_API_EXPORT ecc_ffi_status_t ecc_ffi_ista_run(const char* config_path);
+ECC_TOOLS_C_API_EXPORT ecc_ffi_status_t ecc_ffi_ista_release(void);
+ECC_TOOLS_C_API_EXPORT ecc_ffi_status_t ecc_ffi_ista_read_netlist(const char* file_name);
+ECC_TOOLS_C_API_EXPORT ecc_ffi_status_t ecc_ffi_ista_read_liberty(const char* const* lib_files, size_t lib_count);
+ECC_TOOLS_C_API_EXPORT ecc_ffi_status_t ecc_ffi_ista_link_design(const char* cell_name);
+ECC_TOOLS_C_API_EXPORT ecc_ffi_status_t ecc_ffi_ista_read_sdc(const char* file_name);
+ECC_TOOLS_C_API_EXPORT ecc_ffi_status_t ecc_ffi_ista_read_spef(const char* file_name);
+ECC_TOOLS_C_API_EXPORT ecc_ffi_status_t ecc_ffi_ista_update_timing(void);
+ECC_TOOLS_C_API_EXPORT ecc_ffi_status_t ecc_ffi_ista_report_timing(void);
+
+ECC_TOOLS_C_API_EXPORT ecc_ffi_status_t ecc_ffi_eval_total_wirelength(ecc_ffi_eval_total_wirelength_t* out);
+ECC_TOOLS_C_API_EXPORT ecc_ffi_status_t ecc_ffi_eval_cell_density(int32_t bin_count_x, int32_t bin_count_y, const char* save_path,
+                                                                  ecc_ffi_eval_density_value_t* out);
+ECC_TOOLS_C_API_EXPORT ecc_ffi_status_t ecc_ffi_eval_pin_density(int32_t bin_count_x, int32_t bin_count_y, const char* save_path,
+                                                                 ecc_ffi_eval_density_value_t* out);
+ECC_TOOLS_C_API_EXPORT ecc_ffi_status_t ecc_ffi_eval_net_density(int32_t bin_count_x, int32_t bin_count_y, const char* save_path,
+                                                                 ecc_ffi_eval_density_value_t* out);
+ECC_TOOLS_C_API_EXPORT ecc_ffi_status_t ecc_ffi_eval_rudy_congestion(int32_t bin_count_x, int32_t bin_count_y, const char* save_path,
+                                                                     ecc_ffi_eval_congestion_value_t* out);
+ECC_TOOLS_C_API_EXPORT ecc_ffi_status_t ecc_ffi_eval_lut_rudy_congestion(int32_t bin_count_x, int32_t bin_count_y, const char* save_path,
+                                                                         ecc_ffi_eval_congestion_value_t* out);
+ECC_TOOLS_C_API_EXPORT ecc_ffi_status_t ecc_ffi_eval_egr_congestion(const char* save_path, ecc_ffi_eval_congestion_value_t* out);
+
+ECC_TOOLS_C_API_EXPORT ecc_ffi_status_t ecc_ffi_vectorization_layout_patches(const char* path);
+ECC_TOOLS_C_API_EXPORT ecc_ffi_status_t ecc_ffi_vectorization_layout_graph(const char* path);
+ECC_TOOLS_C_API_EXPORT ecc_ffi_status_t ecc_ffi_vectorization_generate_vectors(const char* dir, int32_t patch_row_step,
+                                                                               int32_t patch_col_step, int batch_mode,
+                                                                               int is_placement_mode, int32_t sta_mode);
+ECC_TOOLS_C_API_EXPORT ecc_ffi_status_t ecc_ffi_vectorization_read_vectors_nets(const char* dir);
+ECC_TOOLS_C_API_EXPORT ecc_ffi_status_t ecc_ffi_vectorization_read_vectors_nets_patterns(const char* path);
 
 #ifdef __cplusplus
 }

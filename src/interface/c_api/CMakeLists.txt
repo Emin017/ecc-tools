@@ -8,14 +8,17 @@ endif()
 add_library(ecc_tools_c_api SHARED
   src/ecc_c_api_common.cc
   src/ecc_c_api_config.cc
+  src/ecc_c_api_eval.cc
   src/ecc_c_api_feature.cc
   src/ecc_c_api_ifp.cc
   src/ecc_c_api_idb.cc
   src/ecc_c_api_inst.cc
   src/ecc_c_api_ipdn.cc
+  src/ecc_c_api_ista.cc
   src/ecc_c_api_rcx.cc
   src/ecc_c_api_report.cc
   src/ecc_c_api_tools.cc
+  src/ecc_c_api_vectorization.cc
 )
 
 target_compile_features(ecc_tools_c_api
@@ -45,6 +48,9 @@ target_include_directories(ecc_tools_c_api
 target_link_libraries(ecc_tools_c_api
   PRIVATE
     icts_api
+    eval_congestion_api
+    eval_density_api
+    eval_wirelength_api
     ieda_feature
     ieda_report
     ifp_api
@@ -54,6 +60,8 @@ target_link_libraries(ecc_tools_c_api
     irt_interface
     ircx_api
     izh_interface
+    ivec_api
+    sta
     tool_manager
 )
 

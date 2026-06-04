@@ -56,6 +56,30 @@ pub struct ecc_ffi_rect_f64_t {
     pub ury: c_double,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct ecc_ffi_eval_total_wirelength_t {
+    pub hpwl: i64,
+    pub flute: i64,
+    pub htree: i64,
+    pub vtree: i64,
+    pub grwl: i64,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct ecc_ffi_eval_density_value_t {
+    pub max_density: c_double,
+    pub avg_density: c_double,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct ecc_ffi_eval_congestion_value_t {
+    pub max_congestion: c_double,
+    pub total_congestion: c_double,
+}
+
 #[cfg_attr(not(test), link(name = "ecc_tools_c_api"))]
 extern "C" {
     pub fn ecc_ffi_version() -> ecc_ffi_version_t;
@@ -217,6 +241,70 @@ extern "C" {
     pub fn ecc_ffi_feature_timing_eval_summary(path: *const c_char) -> ecc_ffi_status_t;
     pub fn ecc_ffi_feature_net_eval(path: *const c_char) -> ecc_ffi_status_t;
     pub fn ecc_ffi_feature_cong_map(step: *const c_char, dir: *const c_char) -> ecc_ffi_status_t;
+    pub fn ecc_ffi_ista_init(config_path: *const c_char) -> ecc_ffi_status_t;
+    pub fn ecc_ffi_ista_run(config_path: *const c_char) -> ecc_ffi_status_t;
+    pub fn ecc_ffi_ista_release() -> ecc_ffi_status_t;
+    pub fn ecc_ffi_ista_read_netlist(file_name: *const c_char) -> ecc_ffi_status_t;
+    pub fn ecc_ffi_ista_read_liberty(
+        lib_files: *const *const c_char,
+        lib_count: usize,
+    ) -> ecc_ffi_status_t;
+    pub fn ecc_ffi_ista_link_design(cell_name: *const c_char) -> ecc_ffi_status_t;
+    pub fn ecc_ffi_ista_read_sdc(file_name: *const c_char) -> ecc_ffi_status_t;
+    pub fn ecc_ffi_ista_read_spef(file_name: *const c_char) -> ecc_ffi_status_t;
+    pub fn ecc_ffi_ista_update_timing() -> ecc_ffi_status_t;
+    pub fn ecc_ffi_ista_report_timing() -> ecc_ffi_status_t;
+    pub fn ecc_ffi_eval_total_wirelength(
+        out: *mut ecc_ffi_eval_total_wirelength_t,
+    ) -> ecc_ffi_status_t;
+    pub fn ecc_ffi_eval_cell_density(
+        bin_count_x: i32,
+        bin_count_y: i32,
+        save_path: *const c_char,
+        out: *mut ecc_ffi_eval_density_value_t,
+    ) -> ecc_ffi_status_t;
+    pub fn ecc_ffi_eval_pin_density(
+        bin_count_x: i32,
+        bin_count_y: i32,
+        save_path: *const c_char,
+        out: *mut ecc_ffi_eval_density_value_t,
+    ) -> ecc_ffi_status_t;
+    pub fn ecc_ffi_eval_net_density(
+        bin_count_x: i32,
+        bin_count_y: i32,
+        save_path: *const c_char,
+        out: *mut ecc_ffi_eval_density_value_t,
+    ) -> ecc_ffi_status_t;
+    pub fn ecc_ffi_eval_rudy_congestion(
+        bin_count_x: i32,
+        bin_count_y: i32,
+        save_path: *const c_char,
+        out: *mut ecc_ffi_eval_congestion_value_t,
+    ) -> ecc_ffi_status_t;
+    pub fn ecc_ffi_eval_lut_rudy_congestion(
+        bin_count_x: i32,
+        bin_count_y: i32,
+        save_path: *const c_char,
+        out: *mut ecc_ffi_eval_congestion_value_t,
+    ) -> ecc_ffi_status_t;
+    pub fn ecc_ffi_eval_egr_congestion(
+        save_path: *const c_char,
+        out: *mut ecc_ffi_eval_congestion_value_t,
+    ) -> ecc_ffi_status_t;
+    pub fn ecc_ffi_vectorization_layout_patches(path: *const c_char) -> ecc_ffi_status_t;
+    pub fn ecc_ffi_vectorization_layout_graph(path: *const c_char) -> ecc_ffi_status_t;
+    pub fn ecc_ffi_vectorization_generate_vectors(
+        dir: *const c_char,
+        patch_row_step: i32,
+        patch_col_step: i32,
+        batch_mode: c_int,
+        is_placement_mode: c_int,
+        sta_mode: i32,
+    ) -> ecc_ffi_status_t;
+    pub fn ecc_ffi_vectorization_read_vectors_nets(dir: *const c_char) -> ecc_ffi_status_t;
+    pub fn ecc_ffi_vectorization_read_vectors_nets_patterns(
+        path: *const c_char,
+    ) -> ecc_ffi_status_t;
 }
 
 #[cfg(test)]
@@ -366,5 +454,68 @@ mod tests {
         let _: unsafe extern "C" fn(*const c_char) -> ecc_ffi_status_t = ecc_ffi_feature_net_eval;
         let _: unsafe extern "C" fn(*const c_char, *const c_char) -> ecc_ffi_status_t =
             ecc_ffi_feature_cong_map;
+        let _: unsafe extern "C" fn(*const c_char) -> ecc_ffi_status_t = ecc_ffi_ista_init;
+        let _: unsafe extern "C" fn(*const c_char) -> ecc_ffi_status_t = ecc_ffi_ista_run;
+        let _: unsafe extern "C" fn() -> ecc_ffi_status_t = ecc_ffi_ista_release;
+        let _: unsafe extern "C" fn(*const c_char) -> ecc_ffi_status_t = ecc_ffi_ista_read_netlist;
+        let _: unsafe extern "C" fn(*const *const c_char, usize) -> ecc_ffi_status_t =
+            ecc_ffi_ista_read_liberty;
+        let _: unsafe extern "C" fn(*const c_char) -> ecc_ffi_status_t = ecc_ffi_ista_link_design;
+        let _: unsafe extern "C" fn(*const c_char) -> ecc_ffi_status_t = ecc_ffi_ista_read_sdc;
+        let _: unsafe extern "C" fn(*const c_char) -> ecc_ffi_status_t = ecc_ffi_ista_read_spef;
+        let _: unsafe extern "C" fn() -> ecc_ffi_status_t = ecc_ffi_ista_update_timing;
+        let _: unsafe extern "C" fn() -> ecc_ffi_status_t = ecc_ffi_ista_report_timing;
+        let _: unsafe extern "C" fn(*mut ecc_ffi_eval_total_wirelength_t) -> ecc_ffi_status_t =
+            ecc_ffi_eval_total_wirelength;
+        let _: unsafe extern "C" fn(
+            i32,
+            i32,
+            *const c_char,
+            *mut ecc_ffi_eval_density_value_t,
+        ) -> ecc_ffi_status_t = ecc_ffi_eval_cell_density;
+        let _: unsafe extern "C" fn(
+            i32,
+            i32,
+            *const c_char,
+            *mut ecc_ffi_eval_density_value_t,
+        ) -> ecc_ffi_status_t = ecc_ffi_eval_pin_density;
+        let _: unsafe extern "C" fn(
+            i32,
+            i32,
+            *const c_char,
+            *mut ecc_ffi_eval_density_value_t,
+        ) -> ecc_ffi_status_t = ecc_ffi_eval_net_density;
+        let _: unsafe extern "C" fn(
+            i32,
+            i32,
+            *const c_char,
+            *mut ecc_ffi_eval_congestion_value_t,
+        ) -> ecc_ffi_status_t = ecc_ffi_eval_rudy_congestion;
+        let _: unsafe extern "C" fn(
+            i32,
+            i32,
+            *const c_char,
+            *mut ecc_ffi_eval_congestion_value_t,
+        ) -> ecc_ffi_status_t = ecc_ffi_eval_lut_rudy_congestion;
+        let _: unsafe extern "C" fn(
+            *const c_char,
+            *mut ecc_ffi_eval_congestion_value_t,
+        ) -> ecc_ffi_status_t = ecc_ffi_eval_egr_congestion;
+        let _: unsafe extern "C" fn(*const c_char) -> ecc_ffi_status_t =
+            ecc_ffi_vectorization_layout_patches;
+        let _: unsafe extern "C" fn(*const c_char) -> ecc_ffi_status_t =
+            ecc_ffi_vectorization_layout_graph;
+        let _: unsafe extern "C" fn(
+            *const c_char,
+            i32,
+            i32,
+            c_int,
+            c_int,
+            i32,
+        ) -> ecc_ffi_status_t = ecc_ffi_vectorization_generate_vectors;
+        let _: unsafe extern "C" fn(*const c_char) -> ecc_ffi_status_t =
+            ecc_ffi_vectorization_read_vectors_nets;
+        let _: unsafe extern "C" fn(*const c_char) -> ecc_ffi_status_t =
+            ecc_ffi_vectorization_read_vectors_nets_patterns;
     }
 }

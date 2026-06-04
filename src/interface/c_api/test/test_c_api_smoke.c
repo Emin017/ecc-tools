@@ -83,6 +83,15 @@ int main(void)
   if (expect_true(ecc_ffi_has_module("feature") == 1)) {
     return 1;
   }
+  if (expect_true(ecc_ffi_has_module("ista") == 1)) {
+    return 1;
+  }
+  if (expect_true(ecc_ffi_has_module("eval") == 1)) {
+    return 1;
+  }
+  if (expect_true(ecc_ffi_has_module("vectorization") == 1)) {
+    return 1;
+  }
   if (expect_true(ecc_ffi_has_module("unknown") == 0)) {
     return 1;
   }
@@ -433,6 +442,87 @@ int main(void)
     return 1;
   }
   if (expect_true(ecc_ffi_feature_cong_map(0, "dir") == ECC_FFI_INVALID_ARGUMENT)) {
+    return 1;
+  }
+  if (expect_true(ecc_ffi_ista_init(0) == ECC_FFI_INVALID_ARGUMENT)) {
+    return 1;
+  }
+  if (expect_true(ecc_ffi_ista_run(0) == ECC_FFI_INVALID_ARGUMENT)) {
+    return 1;
+  }
+  ecc_ffi_status_t (*volatile ista_release_symbol)(void) = ecc_ffi_ista_release;
+  if (expect_true(ista_release_symbol != 0)) {
+    return 1;
+  }
+  if (expect_true(ecc_ffi_ista_read_netlist(0) == ECC_FFI_INVALID_ARGUMENT)) {
+    return 1;
+  }
+  if (expect_true(ecc_ffi_ista_read_liberty(0, 1) == ECC_FFI_INVALID_ARGUMENT)) {
+    return 1;
+  }
+  if (expect_true(ecc_ffi_ista_link_design(0) == ECC_FFI_INVALID_ARGUMENT)) {
+    return 1;
+  }
+  if (expect_true(ecc_ffi_ista_read_sdc(0) == ECC_FFI_INVALID_ARGUMENT)) {
+    return 1;
+  }
+  if (expect_true(ecc_ffi_ista_read_spef(0) == ECC_FFI_INVALID_ARGUMENT)) {
+    return 1;
+  }
+  ecc_ffi_status_t (*volatile ista_update_timing_symbol)(void) = ecc_ffi_ista_update_timing;
+  if (expect_true(ista_update_timing_symbol != 0)) {
+    return 1;
+  }
+  ecc_ffi_status_t (*volatile ista_report_timing_symbol)(void) = ecc_ffi_ista_report_timing;
+  if (expect_true(ista_report_timing_symbol != 0)) {
+    return 1;
+  }
+  ecc_ffi_eval_total_wirelength_t wirelength;
+  if (expect_true(ecc_ffi_eval_total_wirelength(0) == ECC_FFI_INVALID_ARGUMENT)) {
+    return 1;
+  }
+  if (expect_true(ecc_ffi_eval_total_wirelength(&wirelength) == ECC_FFI_NOT_INITIALIZED)) {
+    return 1;
+  }
+  ecc_ffi_eval_density_value_t density;
+  if (expect_true(ecc_ffi_eval_cell_density(1, 1, "", 0) == ECC_FFI_INVALID_ARGUMENT)) {
+    return 1;
+  }
+  if (expect_true(ecc_ffi_eval_cell_density(0, 1, "", &density) == ECC_FFI_INVALID_ARGUMENT)) {
+    return 1;
+  }
+  if (expect_true(ecc_ffi_eval_pin_density(1, 0, "", &density) == ECC_FFI_INVALID_ARGUMENT)) {
+    return 1;
+  }
+  if (expect_true(ecc_ffi_eval_net_density(1, 1, 0, &density) == ECC_FFI_INVALID_ARGUMENT)) {
+    return 1;
+  }
+  ecc_ffi_eval_congestion_value_t congestion;
+  if (expect_true(ecc_ffi_eval_rudy_congestion(0, 1, "", &congestion) == ECC_FFI_INVALID_ARGUMENT)) {
+    return 1;
+  }
+  if (expect_true(ecc_ffi_eval_lut_rudy_congestion(1, 0, "", &congestion) == ECC_FFI_INVALID_ARGUMENT)) {
+    return 1;
+  }
+  if (expect_true(ecc_ffi_eval_egr_congestion(0, &congestion) == ECC_FFI_INVALID_ARGUMENT)) {
+    return 1;
+  }
+  if (expect_true(ecc_ffi_vectorization_layout_patches(0) == ECC_FFI_INVALID_ARGUMENT)) {
+    return 1;
+  }
+  if (expect_true(ecc_ffi_vectorization_layout_graph(0) == ECC_FFI_INVALID_ARGUMENT)) {
+    return 1;
+  }
+  if (expect_true(ecc_ffi_vectorization_generate_vectors(0, 9, 9, 1, 0, 0) == ECC_FFI_INVALID_ARGUMENT)) {
+    return 1;
+  }
+  if (expect_true(ecc_ffi_vectorization_generate_vectors("", 0, 9, 1, 0, 0) == ECC_FFI_INVALID_ARGUMENT)) {
+    return 1;
+  }
+  if (expect_true(ecc_ffi_vectorization_read_vectors_nets(0) == ECC_FFI_INVALID_ARGUMENT)) {
+    return 1;
+  }
+  if (expect_true(ecc_ffi_vectorization_read_vectors_nets_patterns(0) == ECC_FFI_INVALID_ARGUMENT)) {
     return 1;
   }
 
