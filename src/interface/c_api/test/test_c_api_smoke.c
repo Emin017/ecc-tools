@@ -1,4 +1,7 @@
+#define _POSIX_C_SOURCE 200809L
+
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
 
@@ -135,10 +138,15 @@ int main(void)
   if (expect_true(ecc_ffi_idb_verilog_init("design.v", "") == ECC_FFI_RUNTIME_ERROR)) {
     return 1;
   }
+  char fixture_dir[] = "/tmp/ecc_c_api_smoke_XXXXXX";
+  if (expect_true(mkdtemp(fixture_dir) != 0)) {
+    return 1;
+  }
+
   char lef_path[256];
   char verilog_path[256];
-  snprintf(lef_path, sizeof(lef_path), "/tmp/ecc_c_api_smoke_%ld.lef", (long) getpid());
-  snprintf(verilog_path, sizeof(verilog_path), "/tmp/ecc_c_api_smoke_%ld.v", (long) getpid());
+  snprintf(lef_path, sizeof(lef_path), "%s/minimal.lef", fixture_dir);
+  snprintf(verilog_path, sizeof(verilog_path), "%s/two_modules.v", fixture_dir);
 
   if (expect_true(write_text_file(lef_path,
                                   "VERSION 5.8 ;\n"
@@ -193,6 +201,7 @@ int main(void)
 
   unlink(verilog_path);
   unlink(lef_path);
+  rmdir(fixture_dir);
 
   if (expect_true(ecc_ffi_idb_save_data(0) == ECC_FFI_INVALID_ARGUMENT)) {
     return 1;
