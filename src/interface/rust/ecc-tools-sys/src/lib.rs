@@ -159,6 +159,64 @@ extern "C" {
         pitch: c_double,
         offset: c_double,
     ) -> ecc_ffi_status_t;
+    pub fn ecc_ffi_irt_init(config_path: *const c_char) -> ecc_ffi_status_t;
+    pub fn ecc_ffi_irt_run_ert(config_path: *const c_char) -> ecc_ffi_status_t;
+    pub fn ecc_ffi_irt_run() -> ecc_ffi_status_t;
+    pub fn ecc_ffi_irt_destroy() -> ecc_ffi_status_t;
+    pub fn ecc_ffi_idrc_init(
+        temp_directory_path: *const c_char,
+        thread_number: i32,
+    ) -> ecc_ffi_status_t;
+    pub fn ecc_ffi_idrc_run(
+        config_path: *const c_char,
+        report_path: *const c_char,
+    ) -> ecc_ffi_status_t;
+    pub fn ecc_ffi_idrc_save(path: *const c_char) -> ecc_ffi_status_t;
+    pub fn ecc_ffi_icts_run(
+        cts_config: *const c_char,
+        cts_work_dir: *const c_char,
+    ) -> ecc_ffi_status_t;
+    pub fn ecc_ffi_icts_report(path: *const c_char) -> ecc_ffi_status_t;
+    pub fn ecc_ffi_izh_fix_fanout(config_path: *const c_char) -> ecc_ffi_status_t;
+    pub fn ecc_ffi_izh_insert_filler(config_path: *const c_char) -> ecc_ffi_status_t;
+    pub fn ecc_ffi_report_db(path: *const c_char) -> ecc_ffi_status_t;
+    pub fn ecc_ffi_report_wirelength(path: *const c_char) -> ecc_ffi_status_t;
+    pub fn ecc_ffi_report_congestion(path: *const c_char) -> ecc_ffi_status_t;
+    pub fn ecc_ffi_report_dangling_net(path: *const c_char) -> ecc_ffi_status_t;
+    pub fn ecc_ffi_report_route(
+        path: *const c_char,
+        net_name: *const c_char,
+        summary: c_int,
+    ) -> ecc_ffi_status_t;
+    pub fn ecc_ffi_report_place_distribution(
+        prefixes: *const *const c_char,
+        prefix_count: usize,
+    ) -> ecc_ffi_status_t;
+    pub fn ecc_ffi_report_prefixed_instance(
+        prefix: *const c_char,
+        level: i32,
+        num_threshold: i32,
+    ) -> ecc_ffi_status_t;
+    pub fn ecc_ffi_report_drc(path: *const c_char) -> ecc_ffi_status_t;
+    pub fn ecc_ffi_feature_summary(path: *const c_char) -> ecc_ffi_status_t;
+    pub fn ecc_ffi_feature_tool(path: *const c_char, step: *const c_char) -> ecc_ffi_status_t;
+    pub fn ecc_ffi_feature_pl_eval(json_path: *const c_char, grid_size: i32) -> ecc_ffi_status_t;
+    pub fn ecc_ffi_feature_cts_eval(json_path: *const c_char, grid_size: i32) -> ecc_ffi_status_t;
+    pub fn ecc_ffi_feature_eval_map(
+        path: *const c_char,
+        bin_count_x: i32,
+        bin_count_y: i32,
+    ) -> ecc_ffi_status_t;
+    pub fn ecc_ffi_feature_route(path: *const c_char) -> ecc_ffi_status_t;
+    pub fn ecc_ffi_feature_route_read(path: *const c_char) -> ecc_ffi_status_t;
+    pub fn ecc_ffi_feature_macro_drc(
+        path: *const c_char,
+        drc_path: *const c_char,
+    ) -> ecc_ffi_status_t;
+    pub fn ecc_ffi_feature_eval_summary(path: *const c_char, grid_size: i32) -> ecc_ffi_status_t;
+    pub fn ecc_ffi_feature_timing_eval_summary(path: *const c_char) -> ecc_ffi_status_t;
+    pub fn ecc_ffi_feature_net_eval(path: *const c_char) -> ecc_ffi_status_t;
+    pub fn ecc_ffi_feature_cong_map(step: *const c_char, dir: *const c_char) -> ecc_ffi_status_t;
 }
 
 #[cfg(test)]
@@ -263,5 +321,50 @@ mod tests {
             c_double,
             c_double,
         ) -> ecc_ffi_status_t = ecc_ffi_ipdn_create_stripe;
+        let _: unsafe extern "C" fn(*const c_char) -> ecc_ffi_status_t = ecc_ffi_irt_init;
+        let _: unsafe extern "C" fn(*const c_char) -> ecc_ffi_status_t = ecc_ffi_irt_run_ert;
+        let _: unsafe extern "C" fn() -> ecc_ffi_status_t = ecc_ffi_irt_run;
+        let _: unsafe extern "C" fn() -> ecc_ffi_status_t = ecc_ffi_irt_destroy;
+        let _: unsafe extern "C" fn(*const c_char, i32) -> ecc_ffi_status_t = ecc_ffi_idrc_init;
+        let _: unsafe extern "C" fn(*const c_char, *const c_char) -> ecc_ffi_status_t =
+            ecc_ffi_idrc_run;
+        let _: unsafe extern "C" fn(*const c_char) -> ecc_ffi_status_t = ecc_ffi_idrc_save;
+        let _: unsafe extern "C" fn(*const c_char, *const c_char) -> ecc_ffi_status_t =
+            ecc_ffi_icts_run;
+        let _: unsafe extern "C" fn(*const c_char) -> ecc_ffi_status_t = ecc_ffi_icts_report;
+        let _: unsafe extern "C" fn(*const c_char) -> ecc_ffi_status_t = ecc_ffi_izh_fix_fanout;
+        let _: unsafe extern "C" fn(*const c_char) -> ecc_ffi_status_t = ecc_ffi_izh_insert_filler;
+        let _: unsafe extern "C" fn(*const c_char) -> ecc_ffi_status_t = ecc_ffi_report_db;
+        let _: unsafe extern "C" fn(*const c_char) -> ecc_ffi_status_t = ecc_ffi_report_wirelength;
+        let _: unsafe extern "C" fn(*const c_char) -> ecc_ffi_status_t = ecc_ffi_report_congestion;
+        let _: unsafe extern "C" fn(*const c_char) -> ecc_ffi_status_t =
+            ecc_ffi_report_dangling_net;
+        let _: unsafe extern "C" fn(*const c_char, *const c_char, c_int) -> ecc_ffi_status_t =
+            ecc_ffi_report_route;
+        let _: unsafe extern "C" fn(*const *const c_char, usize) -> ecc_ffi_status_t =
+            ecc_ffi_report_place_distribution;
+        let _: unsafe extern "C" fn(*const c_char, i32, i32) -> ecc_ffi_status_t =
+            ecc_ffi_report_prefixed_instance;
+        let _: unsafe extern "C" fn(*const c_char) -> ecc_ffi_status_t = ecc_ffi_report_drc;
+        let _: unsafe extern "C" fn(*const c_char) -> ecc_ffi_status_t = ecc_ffi_feature_summary;
+        let _: unsafe extern "C" fn(*const c_char, *const c_char) -> ecc_ffi_status_t =
+            ecc_ffi_feature_tool;
+        let _: unsafe extern "C" fn(*const c_char, i32) -> ecc_ffi_status_t =
+            ecc_ffi_feature_pl_eval;
+        let _: unsafe extern "C" fn(*const c_char, i32) -> ecc_ffi_status_t =
+            ecc_ffi_feature_cts_eval;
+        let _: unsafe extern "C" fn(*const c_char, i32, i32) -> ecc_ffi_status_t =
+            ecc_ffi_feature_eval_map;
+        let _: unsafe extern "C" fn(*const c_char) -> ecc_ffi_status_t = ecc_ffi_feature_route;
+        let _: unsafe extern "C" fn(*const c_char) -> ecc_ffi_status_t = ecc_ffi_feature_route_read;
+        let _: unsafe extern "C" fn(*const c_char, *const c_char) -> ecc_ffi_status_t =
+            ecc_ffi_feature_macro_drc;
+        let _: unsafe extern "C" fn(*const c_char, i32) -> ecc_ffi_status_t =
+            ecc_ffi_feature_eval_summary;
+        let _: unsafe extern "C" fn(*const c_char) -> ecc_ffi_status_t =
+            ecc_ffi_feature_timing_eval_summary;
+        let _: unsafe extern "C" fn(*const c_char) -> ecc_ffi_status_t = ecc_ffi_feature_net_eval;
+        let _: unsafe extern "C" fn(*const c_char, *const c_char) -> ecc_ffi_status_t =
+            ecc_ffi_feature_cong_map;
     }
 }

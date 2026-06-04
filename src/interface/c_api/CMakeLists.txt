@@ -8,11 +8,14 @@ endif()
 add_library(ecc_tools_c_api SHARED
   src/ecc_c_api_common.cc
   src/ecc_c_api_config.cc
+  src/ecc_c_api_feature.cc
   src/ecc_c_api_ifp.cc
   src/ecc_c_api_idb.cc
   src/ecc_c_api_inst.cc
   src/ecc_c_api_ipdn.cc
   src/ecc_c_api_rcx.cc
+  src/ecc_c_api_report.cc
+  src/ecc_c_api_tools.cc
 )
 
 target_compile_features(ecc_tools_c_api
@@ -35,14 +38,23 @@ target_include_directories(ecc_tools_c_api
     ${HOME_OPERATION}/iRCX/api
     ${HOME_OPERATION}/iRCX/source/tool/compare_spef
     ${HOME_OPERATION}/iRCX/source/tool/plot_spef
+    ${HOME_THIRDPARTY}/json
+    ${HOME_UTILITY}/json
 )
 
 target_link_libraries(ecc_tools_c_api
   PRIVATE
+    icts_api
+    ieda_feature
+    ieda_report
     ifp_api
     idm
+    idrc_interface
     ipdn_api
+    irt_interface
     ircx_api
+    izh_interface
+    tool_manager
 )
 
 add_executable(test_c_api_smoke

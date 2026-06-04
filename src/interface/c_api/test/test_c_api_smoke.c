@@ -65,6 +65,24 @@ int main(void)
   if (expect_true(ecc_ffi_has_module("ipdn") == 1)) {
     return 1;
   }
+  if (expect_true(ecc_ffi_has_module("irt") == 1)) {
+    return 1;
+  }
+  if (expect_true(ecc_ffi_has_module("idrc") == 1)) {
+    return 1;
+  }
+  if (expect_true(ecc_ffi_has_module("icts") == 1)) {
+    return 1;
+  }
+  if (expect_true(ecc_ffi_has_module("izh") == 1)) {
+    return 1;
+  }
+  if (expect_true(ecc_ffi_has_module("report") == 1)) {
+    return 1;
+  }
+  if (expect_true(ecc_ffi_has_module("feature") == 1)) {
+    return 1;
+  }
   if (expect_true(ecc_ffi_has_module("unknown") == 0)) {
     return 1;
   }
@@ -311,6 +329,104 @@ int main(void)
     return 1;
   }
   if (expect_true(ecc_ffi_ipdn_create_stripe(0, "VDD", "VSS", 1.0, 10.0, 0.0) == ECC_FFI_INVALID_ARGUMENT)) {
+    return 1;
+  }
+  if (expect_true(ecc_ffi_irt_init(0) == ECC_FFI_INVALID_ARGUMENT)) {
+    return 1;
+  }
+  if (expect_true(ecc_ffi_irt_run_ert(0) == ECC_FFI_INVALID_ARGUMENT)) {
+    return 1;
+  }
+  ecc_ffi_status_t (*volatile irt_run_symbol)(void) = ecc_ffi_irt_run;
+  if (expect_true(irt_run_symbol != 0)) {
+    return 1;
+  }
+  ecc_ffi_status_t (*volatile irt_destroy_symbol)(void) = ecc_ffi_irt_destroy;
+  if (expect_true(irt_destroy_symbol != 0)) {
+    return 1;
+  }
+  if (expect_true(ecc_ffi_idrc_init(0, 128) == ECC_FFI_INVALID_ARGUMENT)) {
+    return 1;
+  }
+  if (expect_true(ecc_ffi_idrc_init("", 0) == ECC_FFI_INVALID_ARGUMENT)) {
+    return 1;
+  }
+  if (expect_true(ecc_ffi_idrc_run(0, "") == ECC_FFI_INVALID_ARGUMENT)) {
+    return 1;
+  }
+  if (expect_true(ecc_ffi_idrc_save(0) == ECC_FFI_INVALID_ARGUMENT)) {
+    return 1;
+  }
+  if (expect_true(ecc_ffi_icts_run(0, "") == ECC_FFI_INVALID_ARGUMENT)) {
+    return 1;
+  }
+  if (expect_true(ecc_ffi_icts_report(0) == ECC_FFI_INVALID_ARGUMENT)) {
+    return 1;
+  }
+  if (expect_true(ecc_ffi_izh_fix_fanout(0) == ECC_FFI_INVALID_ARGUMENT)) {
+    return 1;
+  }
+  if (expect_true(ecc_ffi_izh_insert_filler(0) == ECC_FFI_INVALID_ARGUMENT)) {
+    return 1;
+  }
+  if (expect_true(ecc_ffi_report_db(0) == ECC_FFI_INVALID_ARGUMENT)) {
+    return 1;
+  }
+  if (expect_true(ecc_ffi_report_wirelength(0) == ECC_FFI_INVALID_ARGUMENT)) {
+    return 1;
+  }
+  if (expect_true(ecc_ffi_report_congestion(0) == ECC_FFI_INVALID_ARGUMENT)) {
+    return 1;
+  }
+  if (expect_true(ecc_ffi_report_dangling_net(0) == ECC_FFI_INVALID_ARGUMENT)) {
+    return 1;
+  }
+  if (expect_true(ecc_ffi_report_route("", 0, 1) == ECC_FFI_INVALID_ARGUMENT)) {
+    return 1;
+  }
+  if (expect_true(ecc_ffi_report_place_distribution(0, 1) == ECC_FFI_INVALID_ARGUMENT)) {
+    return 1;
+  }
+  if (expect_true(ecc_ffi_report_prefixed_instance(0, 1, 1) == ECC_FFI_INVALID_ARGUMENT)) {
+    return 1;
+  }
+  if (expect_true(ecc_ffi_report_drc(0) == ECC_FFI_INVALID_ARGUMENT)) {
+    return 1;
+  }
+  if (expect_true(ecc_ffi_feature_summary(0) == ECC_FFI_INVALID_ARGUMENT)) {
+    return 1;
+  }
+  if (expect_true(ecc_ffi_feature_tool("out.json", 0) == ECC_FFI_INVALID_ARGUMENT)) {
+    return 1;
+  }
+  if (expect_true(ecc_ffi_feature_pl_eval("out.json", 0) == ECC_FFI_INVALID_ARGUMENT)) {
+    return 1;
+  }
+  if (expect_true(ecc_ffi_feature_cts_eval("out.json", 0) == ECC_FFI_INVALID_ARGUMENT)) {
+    return 1;
+  }
+  if (expect_true(ecc_ffi_feature_eval_map("out.json", 0, 1) == ECC_FFI_INVALID_ARGUMENT)) {
+    return 1;
+  }
+  if (expect_true(ecc_ffi_feature_route(0) == ECC_FFI_INVALID_ARGUMENT)) {
+    return 1;
+  }
+  if (expect_true(ecc_ffi_feature_route_read(0) == ECC_FFI_INVALID_ARGUMENT)) {
+    return 1;
+  }
+  if (expect_true(ecc_ffi_feature_macro_drc("out.json", 0) == ECC_FFI_INVALID_ARGUMENT)) {
+    return 1;
+  }
+  if (expect_true(ecc_ffi_feature_eval_summary("out.json", 0) == ECC_FFI_INVALID_ARGUMENT)) {
+    return 1;
+  }
+  if (expect_true(ecc_ffi_feature_timing_eval_summary(0) == ECC_FFI_INVALID_ARGUMENT)) {
+    return 1;
+  }
+  if (expect_true(ecc_ffi_feature_net_eval(0) == ECC_FFI_INVALID_ARGUMENT)) {
+    return 1;
+  }
+  if (expect_true(ecc_ffi_feature_cong_map(0, "dir") == ECC_FFI_INVALID_ARGUMENT)) {
     return 1;
   }
 
