@@ -11,6 +11,8 @@
 #define ECC_TOOLS_C_API_EXPORT
 #endif
 
+#include <stddef.h>
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -32,6 +34,22 @@ typedef struct ecc_ffi_version_t
   const char* library_version;
 } ecc_ffi_version_t;
 
+typedef struct ecc_ffi_config_db_init_options_t
+{
+  size_t size;
+  const char* config_path;
+  const char* tech_lef_path;
+  const char* const* lef_paths;
+  size_t lef_count;
+  const char* def_path;
+  const char* verilog_path;
+  const char* output_path;
+  const char* feature_path;
+  const char* const* lib_paths;
+  size_t lib_count;
+  const char* sdc_path;
+} ecc_ffi_config_db_init_options_t;
+
 ECC_TOOLS_C_API_EXPORT ecc_ffi_version_t ecc_ffi_version(void);
 ECC_TOOLS_C_API_EXPORT int ecc_ffi_has_module(const char* module_name);
 ECC_TOOLS_C_API_EXPORT const char* ecc_ffi_last_error(void);
@@ -40,6 +58,20 @@ ECC_TOOLS_C_API_EXPORT void ecc_ffi_clear_error(void);
 ECC_TOOLS_C_API_EXPORT ecc_ffi_status_t ecc_ffi_rcx_init(const char* config_path);
 ECC_TOOLS_C_API_EXPORT ecc_ffi_status_t ecc_ffi_rcx_run(void);
 ECC_TOOLS_C_API_EXPORT ecc_ffi_status_t ecc_ffi_rcx_report(void);
+
+ECC_TOOLS_C_API_EXPORT ecc_ffi_status_t ecc_ffi_config_flow_init(const char* flow_config);
+ECC_TOOLS_C_API_EXPORT ecc_ffi_status_t ecc_ffi_config_db_init(const ecc_ffi_config_db_init_options_t* options);
+
+ECC_TOOLS_C_API_EXPORT ecc_ffi_status_t ecc_ffi_flow_exit(void);
+
+ECC_TOOLS_C_API_EXPORT ecc_ffi_status_t ecc_ffi_idb_init(void);
+ECC_TOOLS_C_API_EXPORT ecc_ffi_status_t ecc_ffi_idb_tech_lef_init(void);
+ECC_TOOLS_C_API_EXPORT ecc_ffi_status_t ecc_ffi_idb_lef_init(const char* const* lef_paths, size_t lef_count);
+ECC_TOOLS_C_API_EXPORT ecc_ffi_status_t ecc_ffi_idb_def_init(const char* def_path);
+ECC_TOOLS_C_API_EXPORT ecc_ffi_status_t ecc_ffi_idb_verilog_init(const char* verilog_path, const char* top_module);
+ECC_TOOLS_C_API_EXPORT ecc_ffi_status_t ecc_ffi_idb_save_data(const char* path);
+ECC_TOOLS_C_API_EXPORT ecc_ffi_status_t ecc_ffi_idb_load_data(const char* path);
+ECC_TOOLS_C_API_EXPORT ecc_ffi_status_t ecc_ffi_idb_reset_data(void);
 
 #ifdef __cplusplus
 }

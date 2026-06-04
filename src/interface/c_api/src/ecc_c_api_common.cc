@@ -1,6 +1,8 @@
+#include <cstddef>
 #include <cstring>
 #include <string>
 #include <utility>
+#include <vector>
 
 #include "ecc_c_api_internal.hh"
 #include "ecc_tools_c_api.h"
@@ -27,6 +29,51 @@ const char* last_error()
   return last_error_message.c_str();
 }
 
+bool validate_non_empty_string(const char* value, const char* argument_name)
+{
+  if (value == nullptr) {
+    set_error(std::string(argument_name) + " must not be null");
+    return false;
+  }
+  if (value[0] == '\0') {
+    set_error(std::string(argument_name) + " must not be empty");
+    return false;
+  }
+  return true;
+}
+
+bool validate_string_array(const char* const* values, std::size_t count, const char* argument_name)
+{
+  if (count == 0U) {
+    return true;
+  }
+  if (values == nullptr) {
+    set_error(std::string(argument_name) + " must not be null when count is non-zero");
+    return false;
+  }
+  for (std::size_t index = 0U; index < count; ++index) {
+    if (values[index] == nullptr) {
+      set_error(std::string(argument_name) + " contains a null entry");
+      return false;
+    }
+    if (values[index][0] == '\0') {
+      set_error(std::string(argument_name) + " contains an empty entry");
+      return false;
+    }
+  }
+  return true;
+}
+
+std::vector<std::string> string_array_to_vector(const char* const* values, std::size_t count)
+{
+  std::vector<std::string> result;
+  result.reserve(count);
+  for (std::size_t index = 0U; index < count; ++index) {
+    result.emplace_back(values[index]);
+  }
+  return result;
+}
+
 }  // namespace ecc::c_api
 
 extern "C" {
@@ -50,7 +97,9 @@ int ecc_ffi_has_module(const char* module_name)
     return 0;
   }
 
-  return std::strcmp(module_name, "rcx") == 0 ? 1 : 0;
+  const bool known_module = std::strcmp(module_name, "config") == 0 || std::strcmp(module_name, "flow") == 0
+                            || std::strcmp(module_name, "idb") == 0 || std::strcmp(module_name, "rcx") == 0;
+  return known_module ? 1 : 0;
 }
 
 const char* ecc_ffi_last_error(void)
