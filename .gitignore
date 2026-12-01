@@ -102,3 +102,5 @@ test/**/__pycache__/
 !test/fixtures/gcd/v1/**
 !test/fixtures/gcd/v2/
 !test/fixtures/gcd/v2/**
+
+build*/*
