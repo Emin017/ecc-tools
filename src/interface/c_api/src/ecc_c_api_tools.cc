@@ -7,13 +7,13 @@
 
 #include "CTSAPI.hh"
 #include "DRCInterface.hpp"
+#include "MJInterface.hpp"
 #include "RTInterface.hpp"
-#include "ZHInterface.hpp"
 #include "ecc_c_api_internal.hh"
 #include "ecc_tools_c_api.h"
 #include "idm.h"
 #include "json.hpp"
-#include "tool_manager.h"
+#include "json_parser.h"
 
 namespace {
 
@@ -61,17 +61,6 @@ void set_json_value(std::map<std::string, std::any>& config_map, const std::stri
       config_map[key] = value.get<std::vector<int>>();
     } else if (std::all_of(value.begin(), value.end(), [](const nlohmann::json& item) { return item.is_number(); })) {
       config_map[key] = value.get<std::vector<double>>();
-    }
-  }
-}
-
-void flatten_json(std::map<std::string, std::any>& config_map, const nlohmann::json& json)
-{
-  for (const auto& item : json.items()) {
-    if (item.value().is_object()) {
-      flatten_json(config_map, item.value());
-    } else {
-      set_json_value(config_map, "-" + item.key(), item.value());
     }
   }
 }
@@ -144,17 +133,10 @@ auto load_rt_config(const char* config_path, std::map<std::string, std::any>& co
     return false;
   }
   config_map.emplace("-thread_number", int_value);
-  if (!json_int(rt_json, "-enable_timing", int_value)) {
-    return false;
-  }
-  config_map.emplace("-enable_timing", int_value);
   if (!json_int(rt_json, "-output_inter_result", int_value)) {
     return false;
   }
   config_map.emplace("-output_inter_result", int_value);
-  if (json_int(rt_json, "-enable_fast_mode", int_value)) {
-    config_map.emplace("-enable_fast_mode", int_value);
-  }
   for (const auto& item : rt_json.items()) {
     if (!config_map.contains(item.key())) {
       set_json_value(config_map, item.key(), item.value());
@@ -163,7 +145,9 @@ auto load_rt_config(const char* config_path, std::map<std::string, std::any>& co
   return true;
 }
 
-auto load_zh_config(const char* config_path, std::map<std::string, std::any>& config_map) -> bool
+// Reads the "MJ" filler section with the same schema as the Python binding
+// (python_interface::initFillerConfigMapByJSON in py_imj_utils.cpp).
+auto load_filler_config(const char* config_path, std::map<std::string, std::any>& config_map) -> bool
 {
   std::ifstream config_file(config_path);
   if (!config_file.is_open()) {
@@ -172,12 +156,29 @@ auto load_zh_config(const char* config_path, std::map<std::string, std::any>& co
 
   nlohmann::json json;
   config_file >> json;
-  flatten_json(config_map, json);
-  if (json.contains("insert_buffer")) {
-    set_json_value(config_map, "-buffer_name", json["insert_buffer"]);
+  const std::string filler = ecc::getJsonData(json, {"MJ", "-filler"});
+  if (!filler.empty()) {
+    config_map["-filler"] = filler;
   }
   return true;
 }
+
+template <typename Func>
+ecc_ffi_status_t call_cts(const char* operation, Func&& func)
+{
+  std::string message;
+  const ecc_ffi_status_t status = ecc::c_api::call_bool_api(operation, [&]() {
+    const icts::CTSStatus cts_status = func();
+    message = cts_status.message;
+    return cts_status.ok();
+  });
+  if (status == ECC_FFI_RUNTIME_ERROR && !message.empty()) {
+    ecc::c_api::set_error(std::string(operation) + " failed: " + message);
+  }
+  return status;
+}
+
+bool drc_initialized = false;
 
 }  // namespace
 
@@ -230,10 +231,7 @@ ecc_ffi_status_t ecc_ffi_irt_run(void)
     return ECC_FFI_NOT_INITIALIZED;
   }
 
-  return ecc::c_api::call_bool_api("ecc_ffi_irt_run", []() {
-    RTI.runRT();
-    return true;
-  });
+  return ecc::c_api::call_bool_api("ecc_ffi_irt_run", []() { return RTI.runRT(); });
 }
 
 ecc_ffi_status_t ecc_ffi_irt_destroy(void)
@@ -260,22 +258,28 @@ ecc_ffi_status_t ecc_ffi_idrc_init(const char* temp_directory_path, int32_t thre
       config_map.insert(std::make_pair("-temp_directory_path", std::string(temp_directory_path)));
     }
     config_map.insert(std::make_pair("-thread_number", static_cast<int>(thread_number)));
+    drc_initialized = false;
     DRCI.initDRC(config_map, false);
+    drc_initialized = true;
     return true;
   });
 }
 
-ecc_ffi_status_t ecc_ffi_idrc_run(const char* config_path, const char* report_path)
+ecc_ffi_status_t ecc_ffi_idrc_run(void)
 {
   ecc::c_api::clear_error();
-  if (!require_string(config_path, "config_path") || !require_string(report_path, "report_path")) {
-    return ECC_FFI_INVALID_ARGUMENT;
-  }
   if (!require_initialized_design()) {
     return ECC_FFI_NOT_INITIALIZED;
   }
+  if (!drc_initialized) {
+    ecc::c_api::set_error("ecc_ffi_idrc_run requires a successful ecc_ffi_idrc_init");
+    return ECC_FFI_NOT_INITIALIZED;
+  }
 
-  return ecc::c_api::call_bool_api("ecc_ffi_idrc_run", [&]() { return iplf::tmInst->autoRunDRC(config_path, report_path, true); });
+  return ecc::c_api::call_bool_api("ecc_ffi_idrc_run", []() {
+    DRCI.runDRC();
+    return true;
+  });
 }
 
 ecc_ffi_status_t ecc_ffi_icts_run(const char* cts_config, const char* cts_work_dir)
@@ -285,7 +289,7 @@ ecc_ffi_status_t ecc_ffi_icts_run(const char* cts_config, const char* cts_work_d
     return ECC_FFI_INVALID_ARGUMENT;
   }
 
-  return ecc::c_api::call_bool_api("ecc_ffi_icts_run", [&]() { return iplf::tmInst->autoRunCTS(cts_config, cts_work_dir); });
+  return call_cts("ecc_ffi_icts_run", [&]() { return CTS_API_INST.runCTS(cts_config, cts_work_dir); });
 }
 
 ecc_ffi_status_t ecc_ffi_icts_report(const char* path)
@@ -295,25 +299,25 @@ ecc_ffi_status_t ecc_ffi_icts_report(const char* path)
     return ECC_FFI_INVALID_ARGUMENT;
   }
 
-  return ecc::c_api::call_bool_api("ecc_ffi_icts_report", [&]() {
-    CTS_API_INST.report(path);
-    return true;
-  });
+  return call_cts("ecc_ffi_icts_report", [&]() { return CTS_API_INST.report(path); });
 }
 
-ecc_ffi_status_t ecc_ffi_izh_insert_filler(const char* config_path)
+ecc_ffi_status_t ecc_ffi_imj_insert_filler(const char* config_path)
 {
   ecc::c_api::clear_error();
   if (!require_string(config_path, "config_path")) {
     return ECC_FFI_INVALID_ARGUMENT;
   }
+  if (!require_initialized_design()) {
+    return ECC_FFI_NOT_INITIALIZED;
+  }
 
-  return ecc::c_api::call_bool_api("ecc_ffi_izh_insert_filler", [&]() {
+  return ecc::c_api::call_bool_api("ecc_ffi_imj_insert_filler", [&]() {
     std::map<std::string, std::any> config_map;
-    if (!load_zh_config(config_path, config_map)) {
+    if (!load_filler_config(config_path, config_map)) {
       return false;
     }
-    ZHI.insertFiller(config_map);
+    MJI.insertFiller(config_map);
     return true;
   });
 }

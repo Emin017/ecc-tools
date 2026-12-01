@@ -114,12 +114,12 @@ ECC_TOOLS_C_API_EXPORT ecc_ffi_status_t ecc_ffi_irt_run(void);
 ECC_TOOLS_C_API_EXPORT ecc_ffi_status_t ecc_ffi_irt_destroy(void);
 
 ECC_TOOLS_C_API_EXPORT ecc_ffi_status_t ecc_ffi_idrc_init(const char* temp_directory_path, int32_t thread_number);
-ECC_TOOLS_C_API_EXPORT ecc_ffi_status_t ecc_ffi_idrc_run(const char* config_path, const char* report_path);
+ECC_TOOLS_C_API_EXPORT ecc_ffi_status_t ecc_ffi_idrc_run(void);
 
 ECC_TOOLS_C_API_EXPORT ecc_ffi_status_t ecc_ffi_icts_run(const char* cts_config, const char* cts_work_dir);
 ECC_TOOLS_C_API_EXPORT ecc_ffi_status_t ecc_ffi_icts_report(const char* path);
 
-ECC_TOOLS_C_API_EXPORT ecc_ffi_status_t ecc_ffi_izh_insert_filler(const char* config_path);
+ECC_TOOLS_C_API_EXPORT ecc_ffi_status_t ecc_ffi_imj_insert_filler(const char* config_path);
 
 ECC_TOOLS_C_API_EXPORT ecc_ffi_status_t ecc_ffi_report_db(const char* path);
 ECC_TOOLS_C_API_EXPORT ecc_ffi_status_t ecc_ffi_report_wirelength(const char* path);

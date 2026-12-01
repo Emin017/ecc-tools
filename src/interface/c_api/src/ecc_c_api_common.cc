@@ -1,4 +1,5 @@
 #include <cstddef>
+#include <cstdlib>
 #include <cstring>
 #include <string>
 #include <utility>
@@ -11,6 +12,11 @@ namespace ecc::c_api {
 namespace {
 
 thread_local std::string last_error_message;
+
+// ECCLOG.error() terminates the process unless ECC_LOGGER_THROW_ON_ERROR is
+// set. C API hosts expect ECC_FFI_RUNTIME_ERROR instead, so enable the throwing
+// mode when the library is loaded without overriding an explicit host setting.
+[[maybe_unused]] const bool logger_throw_on_error = ::setenv("ECC_LOGGER_THROW_ON_ERROR", "1", 0) == 0;
 
 }  // namespace
 
@@ -101,7 +107,7 @@ int ecc_ffi_has_module(const char* module_name)
       = std::strcmp(module_name, "config") == 0 || std::strcmp(module_name, "flow") == 0 || std::strcmp(module_name, "feature") == 0
         || std::strcmp(module_name, "eval") == 0 || std::strcmp(module_name, "icts") == 0 || std::strcmp(module_name, "idrc") == 0
         || std::strcmp(module_name, "idb") == 0 || std::strcmp(module_name, "ifp") == 0 || std::strcmp(module_name, "inst") == 0
-        || std::strcmp(module_name, "irt") == 0 || std::strcmp(module_name, "ista") == 0 || std::strcmp(module_name, "izh") == 0
+        || std::strcmp(module_name, "irt") == 0 || std::strcmp(module_name, "ista") == 0 || std::strcmp(module_name, "imj") == 0
         || std::strcmp(module_name, "rcx") == 0 || std::strcmp(module_name, "report") == 0;
   return known_module ? 1 : 0;
 }

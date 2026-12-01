@@ -1,11 +1,15 @@
+#include <any>
 #include <exception>
+#include <map>
 #include <string>
 
-#include "RCXAPI.hh"
+#include "RCXInterface.hpp"
 #include "ecc_c_api_internal.hh"
 #include "ecc_tools_c_api.h"
 
 namespace {
+
+bool rcx_initialized = false;
 
 ecc_ffi_status_t runtime_failure(const char* operation)
 {
@@ -48,12 +52,28 @@ ecc_ffi_status_t ecc_ffi_rcx_init(const char* config_path)
     return ECC_FFI_INVALID_ARGUMENT;
   }
 
-  return call_rcx("ecc_ffi_rcx_init", [&]() { return RCX_API_INST.init(config_path); });
+  return call_rcx("ecc_ffi_rcx_init", [&]() {
+    rcx_initialized = false;
+    std::map<std::string, std::any> config_map;
+    config_map["-config"] = std::string(config_path);
+    RCXI.initRCX(config_map);
+    rcx_initialized = true;
+    return true;
+  });
 }
 
 ecc_ffi_status_t ecc_ffi_rcx_run(void)
 {
-  return call_rcx("ecc_ffi_rcx_run", []() { return RCX_API_INST.run(); });
+  ecc::c_api::clear_error();
+  if (!rcx_initialized) {
+    ecc::c_api::set_error("ecc_ffi_rcx_run requires a successful ecc_ffi_rcx_init");
+    return ECC_FFI_NOT_INITIALIZED;
+  }
+
+  return call_rcx("ecc_ffi_rcx_run", []() {
+    RCXI.runRCX();
+    return true;
+  });
 }
 
 }  // extern "C"

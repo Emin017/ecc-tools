@@ -71,7 +71,7 @@ int main(void)
   if (expect_true(ecc_ffi_has_module("icts") == 1)) {
     return 1;
   }
-  if (expect_true(ecc_ffi_has_module("izh") == 1)) {
+  if (expect_true(ecc_ffi_has_module("imj") == 1)) {
     return 1;
   }
   if (expect_true(ecc_ffi_has_module("report") == 1)) {
@@ -244,7 +244,6 @@ int main(void)
                                   "\"-bottom_routing_layer\":\"M1\","
                                   "\"-top_routing_layer\":\"M1\","
                                   "\"-thread_number\":1,"
-                                  "\"-enable_timing\":0,"
                                   "\"-output_inter_result\":0}}\n")
                   == 0)) {
     return 1;
@@ -297,7 +296,7 @@ int main(void)
   if (expect_true(ecc_ffi_idrc_init("", 128) == ECC_FFI_NOT_INITIALIZED)) {
     return 1;
   }
-  if (expect_true(ecc_ffi_idrc_run("", "") == ECC_FFI_NOT_INITIALIZED)) {
+  if (expect_true(ecc_ffi_idrc_run() == ECC_FFI_NOT_INITIALIZED)) {
     return 1;
   }
   if (expect_true(ecc_ffi_flow_exit() == ECC_FFI_UNSUPPORTED)) {
@@ -334,16 +333,13 @@ int main(void)
   if (expect_true(ecc_ffi_idrc_init("", 0) == ECC_FFI_INVALID_ARGUMENT)) {
     return 1;
   }
-  if (expect_true(ecc_ffi_idrc_run(0, "") == ECC_FFI_INVALID_ARGUMENT)) {
-    return 1;
-  }
   if (expect_true(ecc_ffi_icts_run(0, "") == ECC_FFI_INVALID_ARGUMENT)) {
     return 1;
   }
   if (expect_true(ecc_ffi_icts_report(0) == ECC_FFI_INVALID_ARGUMENT)) {
     return 1;
   }
-  if (expect_true(ecc_ffi_izh_insert_filler(0) == ECC_FFI_INVALID_ARGUMENT)) {
+  if (expect_true(ecc_ffi_imj_insert_filler(0) == ECC_FFI_INVALID_ARGUMENT)) {
     return 1;
   }
   if (expect_true(ecc_ffi_report_db(0) == ECC_FFI_INVALID_ARGUMENT)) {

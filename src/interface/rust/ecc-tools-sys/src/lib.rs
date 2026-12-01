@@ -120,16 +120,13 @@ extern "C" {
         temp_directory_path: *const c_char,
         thread_number: i32,
     ) -> ecc_ffi_status_t;
-    pub fn ecc_ffi_idrc_run(
-        config_path: *const c_char,
-        report_path: *const c_char,
-    ) -> ecc_ffi_status_t;
+    pub fn ecc_ffi_idrc_run() -> ecc_ffi_status_t;
     pub fn ecc_ffi_icts_run(
         cts_config: *const c_char,
         cts_work_dir: *const c_char,
     ) -> ecc_ffi_status_t;
     pub fn ecc_ffi_icts_report(path: *const c_char) -> ecc_ffi_status_t;
-    pub fn ecc_ffi_izh_insert_filler(config_path: *const c_char) -> ecc_ffi_status_t;
+    pub fn ecc_ffi_imj_insert_filler(config_path: *const c_char) -> ecc_ffi_status_t;
     pub fn ecc_ffi_report_db(path: *const c_char) -> ecc_ffi_status_t;
     pub fn ecc_ffi_report_wirelength(path: *const c_char) -> ecc_ffi_status_t;
     pub fn ecc_ffi_report_congestion(path: *const c_char) -> ecc_ffi_status_t;
@@ -266,12 +263,11 @@ mod tests {
         let _: unsafe extern "C" fn() -> ecc_ffi_status_t = ecc_ffi_irt_run;
         let _: unsafe extern "C" fn() -> ecc_ffi_status_t = ecc_ffi_irt_destroy;
         let _: unsafe extern "C" fn(*const c_char, i32) -> ecc_ffi_status_t = ecc_ffi_idrc_init;
-        let _: unsafe extern "C" fn(*const c_char, *const c_char) -> ecc_ffi_status_t =
-            ecc_ffi_idrc_run;
+        let _: unsafe extern "C" fn() -> ecc_ffi_status_t = ecc_ffi_idrc_run;
         let _: unsafe extern "C" fn(*const c_char, *const c_char) -> ecc_ffi_status_t =
             ecc_ffi_icts_run;
         let _: unsafe extern "C" fn(*const c_char) -> ecc_ffi_status_t = ecc_ffi_icts_report;
-        let _: unsafe extern "C" fn(*const c_char) -> ecc_ffi_status_t = ecc_ffi_izh_insert_filler;
+        let _: unsafe extern "C" fn(*const c_char) -> ecc_ffi_status_t = ecc_ffi_imj_insert_filler;
         let _: unsafe extern "C" fn(*const c_char) -> ecc_ffi_status_t = ecc_ffi_report_db;
         let _: unsafe extern "C" fn(*const c_char) -> ecc_ffi_status_t = ecc_ffi_report_wirelength;
         let _: unsafe extern "C" fn(*const c_char) -> ecc_ffi_status_t = ecc_ffi_report_congestion;

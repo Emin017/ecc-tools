@@ -37,31 +37,24 @@ target_include_directories(ecc_tools_c_api
   PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/src
     ${HOME_EVALUATION}/database
-    ${HOME_OPERATION}/iSTA
-    ${HOME_OPERATION}/iSTA/source/module
-    ${HOME_OPERATION}/iSTA/source/module/include
-    ${HOME_OPERATION}/iRCX/api
-    ${HOME_OPERATION}/iRCX/source/tool/compare_spef
-    ${HOME_OPERATION}/iRCX/source/tool/plot_spef
     ${HOME_THIRDPARTY}/json
     ${HOME_UTILITY}/json
 )
 
 target_link_libraries(ecc_tools_c_api
   PRIVATE
-    icts_api
+    icts_interface
     eval_congestion_api
     eval_density_api
     eval_wirelength_api
-    ieda_feature
-    ieda_report
+    ecc_feature
+    ecc_report
     idm
     idrc_interface
     irt_interface
-    ircx_api
-    izh_interface
-    sta
-    tool_manager
+    ircx_interface
+    imj_interface
+    ista_interface
 )
 
 add_executable(test_c_api_smoke
