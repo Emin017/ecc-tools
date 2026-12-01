@@ -25,6 +25,7 @@
       bison,
       patchelf,
       pkg-config,
+      swig,
     }: python3Packages.buildPythonPackage rec {
       name = "ecc-tools-bin";
       format = "pyproject";
@@ -71,6 +72,7 @@
         patchelf
         pkg-config
         tcl
+        swig
       ];
       dontUseCmakeConfigure = true;
 

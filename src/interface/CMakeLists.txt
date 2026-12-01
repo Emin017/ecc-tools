@@ -1,5 +1,19 @@
 add_subdirectory(tcl)
-add_subdirectory(c_api)
+
+# The C API is generated with SWIG's C target, which needs SWIG >= 4.4.
+set(BUILD_C_API "AUTO" CACHE STRING "Build the SWIG-generated C API: AUTO (when SWIG >= 4.4 is found), ON or OFF")
+set_property(CACHE BUILD_C_API PROPERTY STRINGS AUTO ON OFF)
+if(BUILD_C_API STREQUAL "AUTO")
+    find_package(SWIG 4.4)
+    if(SWIG_FOUND)
+        add_subdirectory(c_api)
+    else()
+        message(STATUS "C API: SWIG >= 4.4 not found, skipping (set BUILD_C_API=ON to require it)")
+    endif()
+elseif(BUILD_C_API)
+    find_package(SWIG 4.4 REQUIRED)
+    add_subdirectory(c_api)
+endif()
 
 if(BUILD_PYTHON)
     add_subdirectory(python)
