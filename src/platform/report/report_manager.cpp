@@ -35,6 +35,7 @@
 #include <string>
 
 #include "DRCInterface.hpp"
+#include "feature_manager.h"
 #include "idm.h"
 #include "report_basic.h"
 #include "report_db.h"
@@ -200,13 +201,12 @@ bool ReportManager::reportDRC(const std::string& file)
 
   std::map<std::string, std::any> config_map;
   DRCI.initDRC(config_map, false);
+  DRCI.runDRC();
 
   std::map<std::string, int> drc_result;
-  const std::vector<ids::Shape> env_shapes = DRCI.buildEnvShapeList();
-  const std::vector<ids::Shape> result_shapes = DRCI.buildResultShapeList();
-  if (!env_shapes.empty() || !result_shapes.empty()) {
-    for (const ids::Violation& violation : DRCI.getViolationList(env_shapes, result_shapes, {}, {})) {
-      ++drc_result[violation.violation_type];
+  for (const auto& [type, layer_violation_map] : featureInst->get_type_layer_violation_map()) {
+    for (const auto& [layer_name, violation_list] : layer_violation_map) {
+      drc_result[type] += static_cast<int>(violation_list.size());
     }
   }
 
