@@ -56,9 +56,4 @@ ecc_ffi_status_t ecc_ffi_rcx_run(void)
   return call_rcx("ecc_ffi_rcx_run", []() { return RCX_API_INST.run(); });
 }
 
-ecc_ffi_status_t ecc_ffi_rcx_report(void)
-{
-  return call_rcx("ecc_ffi_rcx_report", []() { return RCX_API_INST.report(); });
-}
-
 }  // extern "C"

@@ -101,9 +101,8 @@ int ecc_ffi_has_module(const char* module_name)
       = std::strcmp(module_name, "config") == 0 || std::strcmp(module_name, "flow") == 0 || std::strcmp(module_name, "feature") == 0
         || std::strcmp(module_name, "eval") == 0 || std::strcmp(module_name, "icts") == 0 || std::strcmp(module_name, "idrc") == 0
         || std::strcmp(module_name, "idb") == 0 || std::strcmp(module_name, "ifp") == 0 || std::strcmp(module_name, "inst") == 0
-        || std::strcmp(module_name, "ipdn") == 0 || std::strcmp(module_name, "irt") == 0 || std::strcmp(module_name, "ista") == 0
-        || std::strcmp(module_name, "izh") == 0 || std::strcmp(module_name, "rcx") == 0 || std::strcmp(module_name, "report") == 0
-        || std::strcmp(module_name, "vectorization") == 0;
+        || std::strcmp(module_name, "irt") == 0 || std::strcmp(module_name, "ista") == 0 || std::strcmp(module_name, "izh") == 0
+        || std::strcmp(module_name, "rcx") == 0 || std::strcmp(module_name, "report") == 0;
   return known_module ? 1 : 0;
 }
 

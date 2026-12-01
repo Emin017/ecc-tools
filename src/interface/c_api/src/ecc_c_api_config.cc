@@ -4,7 +4,6 @@
 
 #include "ecc_c_api_internal.hh"
 #include "ecc_tools_c_api.h"
-#include "flow.h"
 #include "idm.h"
 
 namespace {
@@ -32,18 +31,6 @@ auto set_vector_if_present(void (idm::DataConfig::*setter)(const std::vector<std
 }  // namespace
 
 extern "C" {
-
-ecc_ffi_status_t ecc_ffi_config_flow_init(const char* flow_config)
-{
-  ecc::c_api::clear_error();
-  if (!ecc::c_api::validate_non_empty_string(flow_config, "flow_config")) {
-    return ECC_FFI_INVALID_ARGUMENT;
-  }
-
-  return ecc::c_api::call_bool_api("ecc_ffi_config_flow_init", [&]() {
-    return iplf::plfInst->initFlow(flow_config);
-  });
-}
 
 ecc_ffi_status_t ecc_ffi_config_db_init(const ecc_ffi_config_db_init_options_t* options)
 {

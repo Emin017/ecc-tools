@@ -278,16 +278,6 @@ ecc_ffi_status_t ecc_ffi_idrc_run(const char* config_path, const char* report_pa
   return ecc::c_api::call_bool_api("ecc_ffi_idrc_run", [&]() { return iplf::tmInst->autoRunDRC(config_path, report_path, true); });
 }
 
-ecc_ffi_status_t ecc_ffi_idrc_save(const char* path)
-{
-  ecc::c_api::clear_error();
-  if (!require_string(path, "path")) {
-    return ECC_FFI_INVALID_ARGUMENT;
-  }
-
-  return ecc::c_api::call_bool_api("ecc_ffi_idrc_save", [&]() { return iplf::tmInst->saveDrcDetailToFile(path); });
-}
-
 ecc_ffi_status_t ecc_ffi_icts_run(const char* cts_config, const char* cts_work_dir)
 {
   ecc::c_api::clear_error();
@@ -307,26 +297,6 @@ ecc_ffi_status_t ecc_ffi_icts_report(const char* path)
 
   return ecc::c_api::call_bool_api("ecc_ffi_icts_report", [&]() {
     CTS_API_INST.report(path);
-    return true;
-  });
-}
-
-ecc_ffi_status_t ecc_ffi_izh_fix_fanout(const char* config_path)
-{
-  ecc::c_api::clear_error();
-  if (!require_string(config_path, "config_path")) {
-    return ECC_FFI_INVALID_ARGUMENT;
-  }
-  if (!require_initialized_design()) {
-    return ECC_FFI_NOT_INITIALIZED;
-  }
-
-  return ecc::c_api::call_bool_api("ecc_ffi_izh_fix_fanout", [&]() {
-    std::map<std::string, std::any> config_map;
-    if (!load_zh_config(config_path, config_map)) {
-      return false;
-    }
-    ZHI.fixFanout(config_map);
     return true;
   });
 }
