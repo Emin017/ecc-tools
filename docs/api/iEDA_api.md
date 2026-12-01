@@ -13,3 +13,4 @@
 | [iIR](./iFP/iFP_api.md)    | IR Drop Analysis       | 
 | [iDRC](./iSTA/iSTA_api.md) | Design Rule Checking |
 | [iECO](./iFP/iFP_api.md)    | Engineering Change Order   |
+| [Rust FFI](./rust/ecc-tools-sys.md) | Raw Rust bindings for the ECC C API |

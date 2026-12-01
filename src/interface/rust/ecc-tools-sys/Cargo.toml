@@ -11,3 +11,6 @@ path = "src/lib.rs"
 
 [features]
 default = []
+
+[build-dependencies]
+bindgen = { version = "0.72", default-features = false, features = ["runtime"] }
