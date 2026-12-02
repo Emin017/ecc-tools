@@ -198,6 +198,8 @@ int main(void)
   CHECK(is_gzip(saved_netlist_path));
   CHECK(!ecc_ffi_def_save(0));
   CHECK(take_error() == ecc_ffi_ERROR_INVALID_ARGUMENT);
+  CHECK(!ecc_ffi_gds_save(gds_path, ""));
+  CHECK(take_error() == ecc_ffi_ERROR_INVALID_ARGUMENT);
   /* saveGDSII reports a layer map it cannot load with ECCLOG.error, which throws here. */
   CHECK(!ecc_ffi_gds_save(gds_path, missing_layer_map_path));
   CHECK(take_error() == ecc_ffi_ERROR_RUNTIME);
@@ -273,6 +275,9 @@ int main(void)
   CHECK(ecc_ffi_eval_total_wirelength() == 0);
   CHECK(take_error() == ecc_ffi_ERROR_NOT_INITIALIZED);
   CHECK(!ecc_ffi_def_save(saved_def_path));
+  CHECK(take_error() == ecc_ffi_ERROR_NOT_INITIALIZED);
+  /* The design is checked before the arguments. */
+  CHECK(!ecc_ffi_def_save(""));
   CHECK(take_error() == ecc_ffi_ERROR_NOT_INITIALIZED);
   CHECK(!ecc_ffi_netlist_save(saved_netlist_path, 0, false));
   CHECK(take_error() == ecc_ffi_ERROR_NOT_INITIALIZED);
