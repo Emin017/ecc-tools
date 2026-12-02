@@ -5,7 +5,8 @@
 // - iCTS and iSTA, whose python_interface sources depend on pybind11;
 // - the iDB, instance, blockage and evaluation calls kept from the original
 //   C API (py_idb is intentionally not wrapped);
-// - the py_idb writers def_save, netlist_save and gds_save.
+// - the py_idb writers def_save, netlist_save and gds_save, and the Liberty
+//   reader lib_init.
 // Errors are reported by throwing; the SWIG layer turns them into a pending
 // ecc_ffi_SWIG_CException with one of the error codes below.
 
@@ -60,6 +61,12 @@ bool tech_lef_init();
 bool lef_init(const std::vector<std::string>& lef_paths);
 bool def_init(const std::filesystem::path& def_path);
 bool verilog_init(const std::filesystem::path& verilog_path, const std::string& top_module);
+// Parses and links the Liberty files with thread_number workers, as py_idb's
+// lib_init does; init_sta reads the libraries loaded here. idb_init and
+// reset_data discard them, so call it after idb_init. Returns false, with the
+// reason in the log, when a file fails to parse or link; the libraries loaded
+// before stay active.
+bool lib_init(const std::vector<std::string>& lib_paths, int32_t thread_number);
 bool save_data(const std::filesystem::path& path);
 bool load_data(const std::filesystem::path& path);
 bool reset_data();

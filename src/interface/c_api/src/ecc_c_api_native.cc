@@ -212,6 +212,20 @@ bool verilog_init(const std::filesystem::path& verilog_path, const std::string& 
   return dmInst->readVerilog(verilog_path.string(), top_module);
 }
 
+bool lib_init(const std::vector<std::string>& lib_paths, int32_t thread_number)
+{
+  if (lib_paths.empty()) {
+    throw std::invalid_argument("lib_paths must contain at least one entry");
+  }
+  for (const auto& path : lib_paths) {
+    require_non_empty(path, "lib_paths entry");
+  }
+  require_positive(thread_number, "thread_number");
+  dmInst->get_config().set_lib_paths(lib_paths);
+  dmInst->get_config().set_thread_number(thread_number);
+  return dmInst->readLib(lib_paths);
+}
+
 bool save_data(const std::filesystem::path& path)
 {
   require_non_empty(path, "path");

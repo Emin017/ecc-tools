@@ -1,9 +1,12 @@
 #define _POSIX_C_SOURCE 200809L
+#define _XOPEN_SOURCE 700
 
+#include <ftw.h>
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
 #include <unistd.h>
 
 #include "ecc_tools_c_api.h"
@@ -54,6 +57,20 @@ static bool is_gzip(const char* path)
   return count == sizeof(magic) && magic[0] == 0x1f && magic[1] == 0x8b;
 }
 
+static int remove_entry(const char* path, const struct stat* info, int type, struct FTW* ftw)
+{
+  (void) info;
+  (void) type;
+  (void) ftw;
+  return remove(path);
+}
+
+/* Removes a directory a tool filled, such as iSTA's temporary directory. */
+static void remove_tree(const char* path)
+{
+  nftw(path, remove_entry, 8, FTW_DEPTH | FTW_PHYS);
+}
+
 int main(void)
 {
   /* Library information and string ownership. */
@@ -102,6 +119,10 @@ int main(void)
   char saved_netlist_path[256];
   char gds_path[256];
   char missing_layer_map_path[256];
+  char buf_def_path[256];
+  char lib_path[256];
+  char missing_lib_path[256];
+  char sta_dir[256];
   snprintf(lef_path, sizeof(lef_path), "%s/minimal.lef", fixture_dir);
   snprintf(def_path, sizeof(def_path), "%s/minimal.def", fixture_dir);
   snprintf(verilog_path, sizeof(verilog_path), "%s/two_modules.v", fixture_dir);
@@ -111,6 +132,10 @@ int main(void)
   snprintf(saved_netlist_path, sizeof(saved_netlist_path), "%s/out.v.gz", fixture_dir);
   snprintf(gds_path, sizeof(gds_path), "%s/out.gds", fixture_dir);
   snprintf(missing_layer_map_path, sizeof(missing_layer_map_path), "%s/missing.map", fixture_dir);
+  snprintf(buf_def_path, sizeof(buf_def_path), "%s/buf.def", fixture_dir);
+  snprintf(lib_path, sizeof(lib_path), "%s/buf.lib", fixture_dir);
+  snprintf(missing_lib_path, sizeof(missing_lib_path), "%s/missing.lib", fixture_dir);
+  snprintf(sta_dir, sizeof(sta_dir), "%s/sta", fixture_dir);
   CHECK(write_text_file(lef_path,
                         "VERSION 5.8 ;\n"
                         "BUSBITCHARS \"[]\" ;\n"
@@ -138,6 +163,22 @@ int main(void)
                         "  SIZE 1 BY 1 ;\n"
                         "  SYMMETRY X Y ;\n"
                         "  SITE CORE ;\n"
+                        "  PIN A\n"
+                        "    DIRECTION INPUT ;\n"
+                        "    USE SIGNAL ;\n"
+                        "    PORT\n"
+                        "      LAYER M1 ;\n"
+                        "        RECT 0.1 0.1 0.2 0.2 ;\n"
+                        "    END\n"
+                        "  END A\n"
+                        "  PIN Y\n"
+                        "    DIRECTION OUTPUT ;\n"
+                        "    USE SIGNAL ;\n"
+                        "    PORT\n"
+                        "      LAYER M1 ;\n"
+                        "        RECT 0.6 0.6 0.7 0.7 ;\n"
+                        "    END\n"
+                        "  END Y\n"
                         "END BUF\n"
                         "END LIBRARY\n")
         == 0);
@@ -163,6 +204,44 @@ int main(void)
                         "module second(input a, output y);\n"
                         "  assign y = a;\n"
                         "endmodule\n")
+        == 0);
+  CHECK(write_text_file(buf_def_path,
+                        "VERSION 5.8 ;\n"
+                        "DIVIDERCHAR \"/\" ;\n"
+                        "BUSBITCHARS \"[]\" ;\n"
+                        "DESIGN smoke ;\n"
+                        "UNITS DISTANCE MICRONS 1000 ;\n"
+                        "DIEAREA ( 0 0 ) ( 10000 10000 ) ;\n"
+                        "COMPONENTS 1 ;\n"
+                        "    - u1 BUF + PLACED ( 1000 1000 ) N ;\n"
+                        "END COMPONENTS\n"
+                        "PINS 2 ;\n"
+                        "    - a + NET a + DIRECTION INPUT + USE SIGNAL ;\n"
+                        "    - y + NET y + DIRECTION OUTPUT + USE SIGNAL ;\n"
+                        "END PINS\n"
+                        "NETS 2 ;\n"
+                        "    - a ( PIN a ) ( u1 A ) ;\n"
+                        "    - y ( u1 Y ) ( PIN y ) ;\n"
+                        "END NETS\n"
+                        "END DESIGN\n")
+        == 0);
+  CHECK(write_text_file(lib_path,
+                        "library (smoke) {\n"
+                        "  delay_model : table_lookup;\n"
+                        "  time_unit : \"1ns\"; capacitive_load_unit (1,pf);\n"
+                        "  voltage_unit : \"1V\"; nom_voltage : 1.0;\n"
+                        "  cell (BUF) {\n"
+                        "    pin (A) { direction : input; capacitance : 0.001; }\n"
+                        "    pin (Y) { direction : output; function : \"A\";\n"
+                        "      timing () { related_pin : \"A\"; timing_sense : positive_unate;\n"
+                        "        cell_rise(scalar) { values(\"0.1\"); }\n"
+                        "        cell_fall(scalar) { values(\"0.1\"); }\n"
+                        "        rise_transition(scalar) { values(\"0.1\"); }\n"
+                        "        fall_transition(scalar) { values(\"0.1\"); }\n"
+                        "      }\n"
+                        "    }\n"
+                        "  }\n"
+                        "}\n")
         == 0);
   CHECK(write_text_file(route_data_path, "{}\n") == 0);
   CHECK(write_text_file(rt_config_path, "{\"RT\":{\"-temp_directory_path\":\"/tmp/ecc_rt\",\"-thread_number\":\"1\"}}\n") == 0);
@@ -208,6 +287,41 @@ int main(void)
   CHECK(ecc_ffi_lef_init(lefs));
   CHECK(ecc_ffi_def_init(saved_def_path));
   CHECK(take_error() == 0);
+
+  /* init_sta needs a Liberty model for every signal cell; lib_init loads them. */
+  ecc_ffi_string_vector* libs = ecc_ffi_string_vector_new();
+  ecc_ffi_string_vector_push_back(libs, lib_path);
+  ecc_ffi_string_vector* missing_libs = ecc_ffi_string_vector_new();
+  ecc_ffi_string_vector_push_back(missing_libs, missing_lib_path);
+  ecc_ffi_string_map* sta_config = ecc_ffi_string_map_new();
+  ecc_ffi_string_map_set(sta_config, "-temp_directory_path", sta_dir);
+  CHECK(ecc_ffi_idb_init());
+  CHECK(ecc_ffi_lef_init(lefs));
+  CHECK(ecc_ffi_def_init(buf_def_path));
+  CHECK(!ecc_ffi_init_sta(0, sta_config, 0));
+  CHECK(take_error() == ecc_ffi_ERROR_RUNTIME);
+  CHECK(!ecc_ffi_lib_init(0, 1));
+  CHECK(take_error() == ecc_ffi_ERROR_INVALID_ARGUMENT);
+  CHECK(!ecc_ffi_lib_init(libs, 0));
+  CHECK(take_error() == ecc_ffi_ERROR_INVALID_ARGUMENT);
+  /* A file that fails to parse is `false`, with the reason in the log. */
+  CHECK(!ecc_ffi_lib_init(missing_libs, 1));
+  CHECK(take_error() == 0);
+  CHECK(ecc_ffi_lib_init(libs, 1));
+  CHECK(take_error() == 0);
+  CHECK(ecc_ffi_init_sta(0, sta_config, 0));
+  CHECK(take_error() == 0);
+  CHECK(ecc_ffi_destroy_sta());
+  /* idb_init discards the loaded libraries. */
+  CHECK(ecc_ffi_idb_init());
+  CHECK(ecc_ffi_lef_init(lefs));
+  CHECK(ecc_ffi_def_init(buf_def_path));
+  CHECK(!ecc_ffi_init_sta(0, sta_config, 0));
+  CHECK(take_error() == ecc_ffi_ERROR_RUNTIME);
+  ecc_ffi_string_map_delete(sta_config);
+  ecc_ffi_string_vector_delete(missing_libs);
+  ecc_ffi_string_vector_delete(libs);
+
   CHECK(ecc_ffi_reset_data());
   ecc_ffi_string_vector_delete(lefs);
 
@@ -311,6 +425,9 @@ int main(void)
   }
 
   ecc_ffi_string_map_delete(map);
+  remove_tree(sta_dir);
+  unlink(lib_path);
+  unlink(buf_def_path);
   unlink(saved_netlist_path);
   unlink(saved_def_path);
   unlink(route_data_path);
