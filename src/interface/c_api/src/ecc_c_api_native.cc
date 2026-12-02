@@ -6,6 +6,7 @@
 #include <cstddef>
 #include <cstdlib>
 #include <fstream>
+#include <set>
 #include <string_view>
 #include <unordered_map>
 #include <utility>
@@ -258,6 +259,34 @@ bool add_routing_blockage(const std::vector<std::string>& layers, int32_t llx, i
   require_design();
   dmInst->addRoutingBlockage(llx, lly, urx, ury, layers, except_pg_net);
   return true;
+}
+
+// --- iDB writers ---
+
+bool def_save(const std::filesystem::path& def_path)
+{
+  require_non_empty(def_path, "def_path");
+  require_design();
+  return dmInst->saveDef(def_path.string());
+}
+
+bool netlist_save(const std::filesystem::path& netlist_path, const std::vector<std::string>& exclude_cell_names,
+                  bool is_add_space_for_escape_name)
+{
+  require_non_empty(netlist_path, "netlist_path");
+  require_design();
+  // saveVerilog returns nothing: the Verilog writer throws when it cannot open
+  // or write the file, and a loaded design rules out its other early return.
+  dmInst->saveVerilog(netlist_path.string(), std::set<std::string>(exclude_cell_names.begin(), exclude_cell_names.end()),
+                      is_add_space_for_escape_name);
+  return true;
+}
+
+bool gds_save(const std::filesystem::path& gds_path, const std::filesystem::path& layer_map_path)
+{
+  require_non_empty(gds_path, "gds_path");
+  require_design();
+  return dmInst->saveGDSII(gds_path.string(), layer_map_path.string());
 }
 
 // --- Evaluation ---

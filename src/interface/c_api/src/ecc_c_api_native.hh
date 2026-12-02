@@ -4,7 +4,8 @@
 // pybind-free python_interface equivalent:
 // - iCTS and iSTA, whose python_interface sources depend on pybind11;
 // - the iDB, instance, blockage and evaluation calls kept from the original
-//   C API (py_idb is intentionally not wrapped).
+//   C API (py_idb is intentionally not wrapped);
+// - the py_idb writers def_save, netlist_save and gds_save.
 // Errors are reported by throwing; the SWIG layer turns them into a pending
 // ecc_ffi_SWIG_CException with one of the error codes below.
 
@@ -66,6 +67,13 @@ bool place_instance(const std::string& inst_name, int32_t llx, int32_t lly, cons
                     const std::string& source);
 bool add_placement_blockage(int32_t llx, int32_t lly, int32_t urx, int32_t ury);
 bool add_routing_blockage(const std::vector<std::string>& layers, int32_t llx, int32_t lly, int32_t urx, int32_t ury, bool except_pg_net);
+
+// iDB writers, as in py_idb (py_db.cpp). A name containing ".gz" (DEF) or
+// ending in ".gz" (netlist) is written gzip-compressed.
+bool def_save(const std::filesystem::path& def_path);
+bool netlist_save(const std::filesystem::path& netlist_path, const std::vector<std::string>& exclude_cell_names,
+                  bool is_add_space_for_escape_name);
+bool gds_save(const std::filesystem::path& gds_path, const std::filesystem::path& layer_map_path);
 
 // Evaluation (kept from the original C API).
 WirelengthResult eval_total_wirelength();

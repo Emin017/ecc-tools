@@ -41,6 +41,19 @@ static int write_text_file(const char* path, const char* content)
   return fclose(file) == 0 ? 0 : 1;
 }
 
+/* Whether the file starts with the gzip magic bytes 1f 8b. */
+static bool is_gzip(const char* path)
+{
+  FILE* file = fopen(path, "rb");
+  if (file == 0) {
+    return false;
+  }
+  unsigned char magic[2] = {0, 0};
+  const size_t count = fread(magic, 1, sizeof(magic), file);
+  fclose(file);
+  return count == sizeof(magic) && magic[0] == 0x1f && magic[1] == 0x8b;
+}
+
 int main(void)
 {
   /* Library information and string ownership. */
@@ -85,11 +98,19 @@ int main(void)
   char verilog_path[256];
   char route_data_path[256];
   char rt_config_path[256];
+  char saved_def_path[256];
+  char saved_netlist_path[256];
+  char gds_path[256];
+  char missing_layer_map_path[256];
   snprintf(lef_path, sizeof(lef_path), "%s/minimal.lef", fixture_dir);
   snprintf(def_path, sizeof(def_path), "%s/minimal.def", fixture_dir);
   snprintf(verilog_path, sizeof(verilog_path), "%s/two_modules.v", fixture_dir);
   snprintf(route_data_path, sizeof(route_data_path), "%s/route_data.json", fixture_dir);
   snprintf(rt_config_path, sizeof(rt_config_path), "%s/rt.json", fixture_dir);
+  snprintf(saved_def_path, sizeof(saved_def_path), "%s/out.def.gz", fixture_dir);
+  snprintf(saved_netlist_path, sizeof(saved_netlist_path), "%s/out.v.gz", fixture_dir);
+  snprintf(gds_path, sizeof(gds_path), "%s/out.gds", fixture_dir);
+  snprintf(missing_layer_map_path, sizeof(missing_layer_map_path), "%s/missing.map", fixture_dir);
   CHECK(write_text_file(lef_path,
                         "VERSION 5.8 ;\n"
                         "BUSBITCHARS \"[]\" ;\n"
@@ -167,6 +188,24 @@ int main(void)
   CHECK(!ecc_ffi_place_instance("", 0, 0, "N", "BUF", ""));
   CHECK(take_error() == ecc_ffi_ERROR_INVALID_ARGUMENT);
   CHECK(ecc_ffi_feature_route_read(route_data_path));
+
+  /* The writers save the loaded design, gzip-compressed for ".gz" names. */
+  CHECK(ecc_ffi_def_save(saved_def_path));
+  CHECK(take_error() == 0);
+  CHECK(ecc_ffi_netlist_save(saved_netlist_path, 0, false));
+  CHECK(take_error() == 0);
+  CHECK(is_gzip(saved_def_path));
+  CHECK(is_gzip(saved_netlist_path));
+  CHECK(!ecc_ffi_def_save(0));
+  CHECK(take_error() == ecc_ffi_ERROR_INVALID_ARGUMENT);
+  /* saveGDSII reports a layer map it cannot load with ECCLOG.error, which throws here. */
+  CHECK(!ecc_ffi_gds_save(gds_path, missing_layer_map_path));
+  CHECK(take_error() == ecc_ffi_ERROR_RUNTIME);
+  /* The saved DEF loads again, as the next step of a flow loads it. */
+  CHECK(ecc_ffi_idb_init());
+  CHECK(ecc_ffi_lef_init(lefs));
+  CHECK(ecc_ffi_def_init(saved_def_path));
+  CHECK(take_error() == 0);
   CHECK(ecc_ffi_reset_data());
   ecc_ffi_string_vector_delete(lefs);
 
@@ -233,6 +272,12 @@ int main(void)
   CHECK(take_error() == ecc_ffi_ERROR_NOT_INITIALIZED);
   CHECK(ecc_ffi_eval_total_wirelength() == 0);
   CHECK(take_error() == ecc_ffi_ERROR_NOT_INITIALIZED);
+  CHECK(!ecc_ffi_def_save(saved_def_path));
+  CHECK(take_error() == ecc_ffi_ERROR_NOT_INITIALIZED);
+  CHECK(!ecc_ffi_netlist_save(saved_netlist_path, 0, false));
+  CHECK(take_error() == ecc_ffi_ERROR_NOT_INITIALIZED);
+  CHECK(!ecc_ffi_gds_save(gds_path, missing_layer_map_path));
+  CHECK(take_error() == ecc_ffi_ERROR_NOT_INITIALIZED);
 
   /* run_rcx follows Python: it returns false until init_rcx succeeds. */
   CHECK(!ecc_ffi_run_rcx());
@@ -261,6 +306,8 @@ int main(void)
   }
 
   ecc_ffi_string_map_delete(map);
+  unlink(saved_netlist_path);
+  unlink(saved_def_path);
   unlink(route_data_path);
   unlink(rt_config_path);
   unlink(verilog_path);
