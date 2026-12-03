@@ -19,6 +19,8 @@ target_link_libraries(ecc_report
         ecc_report_place
         ecc_report_drc
         ecc_logger
+        idrc_interface
+        ecc_feature
 )
 
 target_include_directories(ecc_report

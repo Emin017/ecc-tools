@@ -25,6 +25,7 @@
       bison,
       patchelf,
       pkg-config,
+      swig,
     }: python3Packages.buildPythonPackage rec {
       name = "ecc-tools-bin";
       format = "pyproject";
@@ -71,6 +72,7 @@
         patchelf
         pkg-config
         tcl
+        swig
       ];
       dontUseCmakeConfigure = true;
 
@@ -107,7 +109,14 @@
       checks = config.packages // {
         devShell = config.devShells.default;
       };
-      packages.default = pkgs.callPackage ecc-tools-bin { inherit boost191; };
+      packages = {
+        default = pkgs.callPackage ecc-tools-bin { inherit boost191; };
+      } // pkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
+        # SWIG-generated C API used by the ecc-tools-sys Rust crate.
+        c-api = pkgs.callPackage ./nix/ecc-tools-c-api.nix {
+          inherit (self'.packages.default) rawBuildInputs rawNativeBuildInputs;
+        };
+      };
       devShells.default = pkgs.mkShell.override {
         stdenv = pkgs.ccacheStdenv;
       } {

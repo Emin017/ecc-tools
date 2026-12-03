@@ -29,8 +29,13 @@
 #include "utility/logger/Logger.hpp"
 #include "report_manager.h"
 
+#include <any>
 #include <filesystem>
+#include <map>
+#include <string>
 
+#include "DRCInterface.hpp"
+#include "feature_manager.h"
 #include "idm.h"
 #include "report_basic.h"
 #include "report_db.h"
@@ -65,7 +70,9 @@ ReportOStream::ReportOStream(const std::string& file)
     return;
   }
   std::filesystem::path file_path(file);
-  std::filesystem::create_directories(file_path.parent_path());  // Create directories if they don't exist
+  if (file_path.has_parent_path()) {
+    std::filesystem::create_directories(file_path.parent_path());  // Create directories if they don't exist
+  }
   _fs.open(file, std::ios::out | std::ios_base::trunc);
 }
 
@@ -188,9 +195,27 @@ bool ReportManager::reportInstLevel(const std::string& prefix, int level, int nu
 
 bool ReportManager::reportDRC(const std::string& file)
 {
-  //   ReportDRC report("DRC");
-  //   report.createDrcReport();
-  //   ReportOStream{file} << report;
+  if (dmInst->get_idb_design() == nullptr || dmInst->get_idb_layout() == nullptr) {
+    return false;
+  }
+
+  std::map<std::string, std::any> config_map;
+  DRCI.initDRC(config_map, false);
+  DRCI.runDRC();
+
+  std::map<std::string, int> drc_result;
+  for (const auto& [type, layer_violation_map] : featureInst->get_type_layer_violation_map()) {
+    for (const auto& [layer_name, violation_list] : layer_violation_map) {
+      drc_result[type] += static_cast<int>(violation_list.size());
+    }
+  }
+
+  DRCI.destroyDRC();
+
+  ReportOStream os(file);
+  ReportDRC report_drc("Report DRC Summary");
+  report_drc.add_table(report_drc.createDRCTable(drc_result));
+  os << report_drc;
   return true;
 }
 
