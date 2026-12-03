@@ -5,8 +5,9 @@
 // - iCTS and iSTA, whose python_interface sources depend on pybind11;
 // - the iDB, instance, blockage and evaluation calls kept from the original
 //   C API (py_idb is intentionally not wrapped);
-// - the py_idb writers def_save, netlist_save and gds_save, and the Liberty
-//   reader lib_init.
+// - the py_idb calls Python ECC's steps use: the readers lib_init,
+//   lvs_verilog_init, sdc_init and spef_init, the writers def_save,
+//   netlist_save, gds_save, tcl_save and write_abstract_lef, and set_net.
 // Errors are reported by throwing; the SWIG layer turns them into a pending
 // ecc_ffi_SWIG_CException with one of the error codes below.
 
@@ -67,6 +68,16 @@ bool verilog_init(const std::filesystem::path& verilog_path, const std::string& 
 // reason in the log, when a file fails to parse or link; the libraries loaded
 // before stay active.
 bool lib_init(const std::vector<std::string>& lib_paths, int32_t thread_number);
+// Reads the netlist LVS compares the layout with, next to the loaded design
+// (py_idb's lvs_verilog_init). Returns false when no LEF is loaded or the
+// netlist cannot be read.
+bool lvs_verilog_init(const std::filesystem::path& verilog_path, const std::string& top_module);
+// Sets the SDC file that init_sta, run_cts and init_pw read when they start;
+// the file is not read here.
+bool sdc_init(const std::filesystem::path& sdc_path);
+// Reads the parasitics that iSTA and iPW use. idb_init and reset_data discard
+// them, so call it after idb_init.
+bool spef_init(const std::filesystem::path& spef_path);
 bool save_data(const std::filesystem::path& path);
 bool load_data(const std::filesystem::path& path);
 bool reset_data();
@@ -81,6 +92,16 @@ bool def_save(const std::filesystem::path& def_path);
 bool netlist_save(const std::filesystem::path& netlist_path, const std::vector<std::string>& exclude_cell_names,
                   bool is_add_space_for_escape_name);
 bool gds_save(const std::filesystem::path& gds_path, const std::filesystem::path& layer_map_path);
+// A Tcl script that places the design's placed and fixed blocks (macros) where
+// they are now.
+bool tcl_save(const std::filesystem::path& tcl_path);
+// The design as an abstract LEF, to use it as a macro in another design.
+bool write_abstract_lef(const std::filesystem::path& lef_path);
+
+// iDB edits, as in py_idb (py_db_op.h).
+// Sets a net's connect type: SIGNAL, ANALOG, POWER, GROUND, CLOCK, TIEOFF,
+// SCAN or RESET. Returns false when the design has no such net.
+bool set_net(const std::string& net_name, const std::string& net_type);
 
 // Evaluation (kept from the original C API).
 WirelengthResult eval_total_wirelength();

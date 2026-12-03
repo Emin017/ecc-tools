@@ -226,6 +226,28 @@ bool lib_init(const std::vector<std::string>& lib_paths, int32_t thread_number)
   return dmInst->readLib(lib_paths);
 }
 
+bool lvs_verilog_init(const std::filesystem::path& verilog_path, const std::string& top_module)
+{
+  require_non_empty(verilog_path, "verilog_path");
+  require_non_empty(top_module, "top_module");
+  dmInst->get_config().set_verilog_path(verilog_path.string());
+  return dmInst->addVerilog(verilog_path.string(), top_module);
+}
+
+bool sdc_init(const std::filesystem::path& sdc_path)
+{
+  require_non_empty(sdc_path, "sdc_path");
+  dmInst->get_config().set_sdc_path(sdc_path.string());
+  return true;
+}
+
+bool spef_init(const std::filesystem::path& spef_path)
+{
+  require_non_empty(spef_path, "spef_path");
+  dmInst->get_config().set_spef_path(spef_path.string());
+  return dmInst->readSpef(spef_path.string());
+}
+
 bool save_data(const std::filesystem::path& path)
 {
   require_non_empty(path, "path");
@@ -302,6 +324,34 @@ bool gds_save(const std::filesystem::path& gds_path, const std::filesystem::path
   require_non_empty(gds_path, "gds_path");
   require_non_empty(layer_map_path, "layer_map_path");
   return dmInst->saveGDSII(gds_path.string(), layer_map_path.string());
+}
+
+bool tcl_save(const std::filesystem::path& tcl_path)
+{
+  require_design();
+  require_non_empty(tcl_path, "tcl_path");
+  return dmInst->saveMacroTCL(tcl_path.string());
+}
+
+bool write_abstract_lef(const std::filesystem::path& lef_path)
+{
+  require_design();
+  require_non_empty(lef_path, "lef_path");
+  return dmInst->saveLef(lef_path.string());
+}
+
+// --- iDB edits ---
+
+bool set_net(const std::string& net_name, const std::string& net_type)
+{
+  require_design();
+  require_non_empty(net_name, "net_name");
+  // An unknown name would become kNone and clear the net's type.
+  if (idb::IdbEnum::GetInstance()->get_connect_property()->get_type(net_type) == idb::IdbConnectType::kNone) {
+    throw std::invalid_argument("net_type must be one of SIGNAL, ANALOG, POWER, GROUND, CLOCK, TIEOFF, SCAN or RESET, not \"" + net_type
+                                + "\"");
+  }
+  return dmInst->setNetType(net_name, net_type);
 }
 
 // --- Evaluation ---

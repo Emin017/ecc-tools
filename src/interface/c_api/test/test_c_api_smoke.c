@@ -57,6 +57,20 @@ static bool is_gzip(const char* path)
   return count == sizeof(magic) && magic[0] == 0x1f && magic[1] == 0x8b;
 }
 
+/* Whether the start of a small text file contains `text`. */
+static bool file_contains(const char* path, const char* text)
+{
+  FILE* file = fopen(path, "r");
+  if (file == 0) {
+    return false;
+  }
+  char content[4096];
+  const size_t count = fread(content, 1, sizeof(content) - 1, file);
+  fclose(file);
+  content[count] = '\0';
+  return strstr(content, text) != 0;
+}
+
 static int remove_entry(const char* path, const struct stat* info, int type, struct FTW* ftw)
 {
   (void) info;
@@ -123,6 +137,14 @@ int main(void)
   char lib_path[256];
   char missing_lib_path[256];
   char sta_dir[256];
+  char buf_verilog_path[256];
+  char sdc_path[256];
+  char bad_sdc_path[256];
+  char spef_path[256];
+  char missing_spef_path[256];
+  char clock_def_path[256];
+  char tcl_path[256];
+  char abstract_lef_path[256];
   snprintf(lef_path, sizeof(lef_path), "%s/minimal.lef", fixture_dir);
   snprintf(def_path, sizeof(def_path), "%s/minimal.def", fixture_dir);
   snprintf(verilog_path, sizeof(verilog_path), "%s/two_modules.v", fixture_dir);
@@ -136,6 +158,14 @@ int main(void)
   snprintf(lib_path, sizeof(lib_path), "%s/buf.lib", fixture_dir);
   snprintf(missing_lib_path, sizeof(missing_lib_path), "%s/missing.lib", fixture_dir);
   snprintf(sta_dir, sizeof(sta_dir), "%s/sta", fixture_dir);
+  snprintf(buf_verilog_path, sizeof(buf_verilog_path), "%s/buf.v", fixture_dir);
+  snprintf(sdc_path, sizeof(sdc_path), "%s/buf.sdc", fixture_dir);
+  snprintf(bad_sdc_path, sizeof(bad_sdc_path), "%s/bad.sdc", fixture_dir);
+  snprintf(spef_path, sizeof(spef_path), "%s/buf.spef", fixture_dir);
+  snprintf(missing_spef_path, sizeof(missing_spef_path), "%s/missing.spef", fixture_dir);
+  snprintf(clock_def_path, sizeof(clock_def_path), "%s/clock.def", fixture_dir);
+  snprintf(tcl_path, sizeof(tcl_path), "%s/macros.tcl", fixture_dir);
+  snprintf(abstract_lef_path, sizeof(abstract_lef_path), "%s/abstract.lef", fixture_dir);
   CHECK(write_text_file(lef_path,
                         "VERSION 5.8 ;\n"
                         "BUSBITCHARS \"[]\" ;\n"
@@ -243,6 +273,36 @@ int main(void)
                         "  }\n"
                         "}\n")
         == 0);
+  CHECK(write_text_file(buf_verilog_path,
+                        "module smoke(a, y);\n"
+                        "  input a;\n"
+                        "  output y;\n"
+                        "  BUF u1 (.A(a), .Y(y));\n"
+                        "endmodule\n")
+        == 0);
+  CHECK(write_text_file(sdc_path, "create_clock -name clk -period 10\n") == 0);
+  CHECK(write_text_file(bad_sdc_path, "create_clock -name clk -period 10 [get_ports missing]\n") == 0);
+  CHECK(write_text_file(spef_path,
+                        "*SPEF \"IEEE 1481-1999\"\n"
+                        "*DESIGN \"smoke\"\n"
+                        "*DIVIDER /\n"
+                        "*DELIMITER :\n"
+                        "*BUS_DELIMITER [ ]\n"
+                        "*T_UNIT 1 NS\n"
+                        "*C_UNIT 1 PF\n"
+                        "*R_UNIT 1 OHM\n"
+                        "*L_UNIT 1 HENRY\n"
+                        "*D_NET a 0.002\n"
+                        "*CONN\n"
+                        "*P a I\n"
+                        "*I u1:A I\n"
+                        "*CAP\n"
+                        "1 a 0.001\n"
+                        "2 u1:A 0.001\n"
+                        "*RES\n"
+                        "1 a u1:A 10\n"
+                        "*END\n")
+        == 0);
   CHECK(write_text_file(route_data_path, "{}\n") == 0);
   CHECK(write_text_file(rt_config_path, "{\"RT\":{\"-temp_directory_path\":\"/tmp/ecc_rt\",\"-thread_number\":\"1\"}}\n") == 0);
 
@@ -298,6 +358,28 @@ int main(void)
   CHECK(ecc_ffi_idb_init());
   CHECK(ecc_ffi_lef_init(lefs));
   CHECK(ecc_ffi_def_init(buf_def_path));
+
+  /* set_net changes a net's type; an unknown type is rejected, not cleared. */
+  CHECK(ecc_ffi_set_net("a", "CLOCK"));
+  CHECK(take_error() == 0);
+  CHECK(!ecc_ffi_set_net("missing", "CLOCK"));
+  CHECK(take_error() == 0);
+  CHECK(!ecc_ffi_set_net("a", "clock"));
+  CHECK(take_error() == ecc_ffi_ERROR_INVALID_ARGUMENT);
+  CHECK(ecc_ffi_def_save(clock_def_path));
+  CHECK(file_contains(clock_def_path, "+ USE CLOCK"));
+  /* BUF is not a block, so the macro script is empty but written. */
+  CHECK(ecc_ffi_tcl_save(tcl_path));
+  CHECK(take_error() == 0);
+  CHECK(access(tcl_path, F_OK) == 0);
+  CHECK(ecc_ffi_write_abstract_lef(abstract_lef_path));
+  CHECK(take_error() == 0);
+  CHECK(file_contains(abstract_lef_path, "MACRO smoke"));
+  CHECK(ecc_ffi_lvs_verilog_init(buf_verilog_path, "smoke"));
+  CHECK(take_error() == 0);
+  CHECK(!ecc_ffi_lvs_verilog_init(buf_verilog_path, "missing"));
+  CHECK(take_error() == ecc_ffi_ERROR_RUNTIME);
+
   CHECK(!ecc_ffi_init_sta(0, sta_config, 0));
   CHECK(take_error() == ecc_ffi_ERROR_RUNTIME);
   CHECK(!ecc_ffi_lib_init(0, 1));
@@ -310,6 +392,20 @@ int main(void)
   CHECK(ecc_ffi_lib_init(libs, 1));
   CHECK(take_error() == 0);
   CHECK(ecc_ffi_init_sta(0, sta_config, 0));
+  CHECK(take_error() == 0);
+  CHECK(ecc_ffi_destroy_sta());
+  /* init_sta reads the SDC that sdc_init names: one it cannot apply makes it fail. */
+  CHECK(ecc_ffi_sdc_init(bad_sdc_path));
+  CHECK(!ecc_ffi_init_sta(0, sta_config, 0));
+  CHECK(take_error() == 0);
+  CHECK(ecc_ffi_sdc_init(sdc_path));
+  /* A SPEF that cannot be read is `false`, with the reason in the log. */
+  CHECK(!ecc_ffi_spef_init(missing_spef_path));
+  CHECK(take_error() == 0);
+  CHECK(ecc_ffi_spef_init(spef_path));
+  CHECK(take_error() == 0);
+  CHECK(ecc_ffi_init_sta(0, sta_config, 0));
+  CHECK(ecc_ffi_run_sta());
   CHECK(take_error() == 0);
   CHECK(ecc_ffi_destroy_sta());
   /* idb_init discards the loaded libraries. */
@@ -384,6 +480,19 @@ int main(void)
   CHECK(take_error() == ecc_ffi_ERROR_NOT_INITIALIZED);
   CHECK(!ecc_ffi_place_instance("u1", 0, 0, "N", "BUF", ""));
   CHECK(take_error() == ecc_ffi_ERROR_NOT_INITIALIZED);
+  CHECK(!ecc_ffi_set_net("a", "CLOCK"));
+  CHECK(take_error() == ecc_ffi_ERROR_NOT_INITIALIZED);
+  CHECK(!ecc_ffi_tcl_save(tcl_path));
+  CHECK(take_error() == ecc_ffi_ERROR_NOT_INITIALIZED);
+  CHECK(!ecc_ffi_write_abstract_lef(abstract_lef_path));
+  CHECK(take_error() == ecc_ffi_ERROR_NOT_INITIALIZED);
+  /* lvs_verilog_init needs a LEF, and is `false` without one. */
+  CHECK(!ecc_ffi_lvs_verilog_init(buf_verilog_path, "smoke"));
+  CHECK(take_error() == 0);
+  CHECK(!ecc_ffi_sdc_init(0));
+  CHECK(take_error() == ecc_ffi_ERROR_INVALID_ARGUMENT);
+  CHECK(!ecc_ffi_spef_init(""));
+  CHECK(take_error() == ecc_ffi_ERROR_INVALID_ARGUMENT);
   CHECK(!ecc_ffi_add_placement_blockage(0, 0, 10, 10));
   CHECK(take_error() == ecc_ffi_ERROR_NOT_INITIALIZED);
   CHECK(ecc_ffi_eval_total_wirelength() == 0);
@@ -426,6 +535,13 @@ int main(void)
 
   ecc_ffi_string_map_delete(map);
   remove_tree(sta_dir);
+  unlink(abstract_lef_path);
+  unlink(tcl_path);
+  unlink(clock_def_path);
+  unlink(spef_path);
+  unlink(bad_sdc_path);
+  unlink(sdc_path);
+  unlink(buf_verilog_path);
   unlink(lib_path);
   unlink(buf_def_path);
   unlink(saved_netlist_path);
